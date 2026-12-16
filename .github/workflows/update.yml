@@ -90,7 +90,7 @@ jobs:
         id: pack
         if: always()
         run: |
-          if [ -d data/raw ] && find data/raw -type f | grep -q .; then
+          if [ -d data/raw ] && find data/raw -type f -print -quit | grep -q .; then
             tar --zstd -cf data/raw.tar.zst -C data raw/
             du -sh data/raw.tar.zst
           fi

@@ -161,3 +161,41 @@ def test_aggregate_international_table4(tmp_path):
     assert row["City2"] == "AHMEDABAD"
     assert row["PaxFromCity2"] == 55527
     assert (output / "international" / "city.csv").exists()
+
+
+def test_retry_single_year_response_before_replacing_cache(tmp_path, monkeypatch):
+    import normalize
+
+    monkeypatch.setattr(normalize, "DGCA_RAW_DIR", tmp_path)
+    monkeypatch.setenv("DGCA_DISCOVERY_SLEEP", "0")
+    partial = '<a data-url="monthlyStatistics/259/9467/html">2025 city pairs</a>'
+    parent = partial + '<a data-url="monthlyStatistics/259/9644/html">2026</a>'
+    attempts = iter([partial, parent])
+
+    def respond(self, content_id, service_name):
+        if service_name == "getParentData":
+            return next(attempts)
+        return {
+            "9467": '<a data-url="jsp/dgca/DOM CITYPAIR DATA, JANUARY 2025.xlsx">',
+            "9644": '<a data-url="jsp/dgca/totaldom26.xlsx">',
+        }[content_id]
+
+    monkeypatch.setattr(normalize.DGCAPortal, "request", respond)
+    urls = normalize.discover_dgca_domestic_urls(refresh=True)
+    assert len(urls) == 2
+    assert normalize.discover_dgca_domestic_urls() == urls
+
+
+def test_workbook_download_counts_and_distinct_destinations(tmp_path, monkeypatch):
+    import normalize
+
+    def download(url, dest, **kwargs):
+        with dest.open("a") as f:
+            f.write(url + "\n")
+        return "cached" if "cached" in url else "downloaded"
+
+    monkeypatch.setattr(normalize, "download_file", download)
+    urls = ["a%20b.xlsx", "cached.xlsx", "c.xlsx", "d.xlsx", "e.xlsx", "a b.xlsx"]
+    stats = normalize.download_urls(urls, tmp_path)
+    assert stats == normalize.DownloadStats(attempted=6, downloaded=5, cached=1)
+    assert (tmp_path / "a b.xlsx").read_text().splitlines() == [urls[0], urls[-1]]

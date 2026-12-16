@@ -12,6 +12,7 @@ from functools import cache
 import argparse
 import hashlib
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from openpyxl.utils import get_column_letter
 import html
 import json
@@ -472,6 +473,10 @@ class DGCAPortal:
     def discover_domestic_urls(self) -> list[str]:
         parent = self.request(DGCA_PARENT_CONTENT_ID, "getParentData")
         year_ids = sorted(_extract_html_content_ids(parent))
+        # Some portal sessions return one year's detail (with a single
+        # city-pair link) in place of the multi-year index.
+        if len(year_ids) < 2:
+            return []
         print(f"  DGCA domestic discovery: {len(year_ids)} content sections", flush=True)
 
         visited: set[str] = set()
@@ -525,13 +530,20 @@ def discover_dgca_domestic_urls(refresh: bool = False) -> list[str]:
         print(f"  DGCA domestic discovery: using {len(cached)} cached URLs", flush=True)
         return cached
 
-    urls = DGCAPortal().discover_domestic_urls()
-    if urls:
-        _cache_urls(cache_path, urls)
-    elif cached:
-        print("  WARNING: DGCA discovery returned no URLs; using cached manifest", flush=True)
-        urls = cached
-    return urls
+    # Responses can stick to a stale year for the lifetime of a session.
+    # A refresh must discover new periods, even when the cache is populated.
+    for attempt in range(1, 7):
+        with _session() as session:
+            urls = DGCAPortal(session).discover_domestic_urls()
+        if urls:
+            if not any("totaldom" in url.lower() for url in urls) or not any(
+                "citypair" in url.lower() for url in urls
+            ):
+                raise ValueError("Incomplete DGCA domestic workbook index")
+            _cache_urls(cache_path, urls)
+            return urls
+        print(f"  Missing DGCA year index on attempt {attempt}", flush=True)
+    raise ValueError("DGCA did not return its domestic year index")
 
 
 def generate_dgca_international_urls(start_year: int = 2015, end_year: int | None = None) -> list[str]:
@@ -738,24 +750,39 @@ def download_urls(
     quiet_missing: bool = False,
     missing_statuses: set[int] | None = None,
 ) -> DownloadStats:
-    session = _session()
     started = time.monotonic()
-    stats = DownloadStats()
+    # Keep each destination on one worker, even for differently encoded
+    # links. Reuse four connections to the public workbook store.
+    groups = defaultdict(list)
     for url in urls:
-        if not _time_remaining(started):
-            print("  Soft timeout reached; stopping source downloads", flush=True)
-            break
-        dest = dest_dir / _filename_for_url(url)
-        status = download_file(
-            url,
-            dest,
-            session=session,
-            started=started,
-            force=force,
-            quiet_missing=quiet_missing,
-            missing_statuses=missing_statuses,
-        )
-        stats = stats.add(status)
+        groups[_filename_for_url(url)].append(url)
+    batches = list(groups.items())
+
+    def fetch_batch(batch):
+        results = []
+        with _session() as session:
+            for name, links in batch:
+                for link in links:
+                    if not _time_remaining(started):
+                        print("  Soft timeout reached; stopping source downloads", flush=True)
+                        return results
+                    results.append(download_file(
+                        link,
+                        dest_dir / name,
+                        session=session,
+                        started=started,
+                        force=force,
+                        quiet_missing=quiet_missing,
+                        missing_statuses=missing_statuses,
+                    ))
+        return results
+
+    stats = DownloadStats()
+    workers = 4
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for results in pool.map(fetch_batch, (batches[i::workers] for i in range(workers))):
+            for status in results:
+                stats = stats.add(status)
     return stats
 
 
