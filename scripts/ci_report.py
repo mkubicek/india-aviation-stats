@@ -27,6 +27,7 @@ STAGES = (
     "noida",
     "explore",
     "push",
+    "pages",
 )
 
 
@@ -48,7 +49,7 @@ def decide(outcomes, open_issue, last_publish_date, today):
     if not failed and outcomes.get("result") in ("failure", "cancelled"):
         failed = "update"
     healthy = all(
-        state(k) == "success" for k in ("tests", "validate", "charts", "push")
+        state(k) == "success" for k in ("tests", "validate", "charts", "push", "pages")
     )
     if not failed and not healthy:
         if not outcomes.get("result"):
@@ -134,7 +135,7 @@ def main():
     if action == "close":
         gh("issue", "close", str(issues[0]["number"]), "--comment", message)
         return 0
-    header = "Last good release retained. See diagnostics in each workflow run.\n\n| Date | Stage | Periods | Run |\n| --- | --- | --- | --- |"
+    header = "The refresh or deployment could not be verified. See diagnostics in each workflow run.\n\n| Date | Stage | Periods | Run |\n| --- | --- | --- | --- |"
     if action == "create":
         gh("label", "create", LABEL, "--color", "B43B37", "--force")
         url = gh(

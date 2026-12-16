@@ -28,6 +28,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+      pages: write
     outputs:
       outcomes: ${{ toJSON(steps.outcomes.outputs) }}
       published: ${{ steps.push.outputs.published }}
@@ -156,6 +157,37 @@ jobs:
           fi
           echo "published=true" >> "$GITHUB_OUTPUT"
 
+      # A GITHUB_TOKEN push does not trigger branch-based Pages builds.
+      # A retry can also recover a failed deployment without a new data commit.
+      - name: Build Pages and verify the published release
+        id: pages
+        if: steps.push.outputs.published == 'true'
+        timeout-minutes: 7
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/pages/builds"
+          sha=$(git rev-parse HEAD)
+          if [[ "$(gh api "$endpoint/latest" --jq '.commit + " " + .status')" != "$sha built" ]]; then
+            gh api --method POST "$endpoint"
+          fi
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
+          for attempt in {1..35}; do
+            build=$(gh api "$endpoint/latest" --jq '.commit + " " + .status')
+            echo "Pages build $attempt: $build"
+            if [[ "$build" == "$sha errored" ]]; then exit 1; fi
+            if [[ "$build" == "$sha built" ]]; then
+              path=data/processed/dashboard_summary.json
+              if curl -fsSL --max-time 15 "${site%/}/$path?release=$sha" | cmp -s "$path" -; then
+                echo "Verified dashboard for $sha at $site"
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "::error::Pages did not serve the expected release $sha"
+          exit 1
+
       - name: Record stage outcomes
         id: outcomes
         if: always()
@@ -177,6 +209,7 @@ jobs:
             echo "noida=${{ steps.noida.outcome }}"
             echo "explore=${{ steps.explore.outcome }}"
             echo "push=${{ steps.push.outcome }}"
+            echo "pages=${{ steps.pages.outcome }}"
           } >> "$GITHUB_OUTPUT"
 
       - name: Upload diagnostics

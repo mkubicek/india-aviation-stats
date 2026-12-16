@@ -120,7 +120,7 @@ def test_latest_complete_window_has_own_dates():
     assert result["status"] == "incomplete"
     q = metrics.international_gateway_throughput(
         read("airport_international_quarterly")
-    )
+    ).loc[:"2026Q3"]
     result = chart.window_metric("test", q.drop(pd.Period("2026Q1")), 4, 4)
     assert result["value"] == 77979936 and result["period"]["end"] == "2025Q4"
 
@@ -215,7 +215,9 @@ def test_incident_lifecycle():
     assert decide(failure, True)[0] == "append"
     assert decide({"validate": "failure"})[0] == "create"
     assert "timeout" in decide({"timed_out": True})[1]
-    success = {name: "success" for name in ("tests", "validate", "charts", "push")}
+    success = {name: "success" for name in ("tests", "validate", "charts", "push", "pages")}
+    assert decide(dict(success, pages="failure"), True)[0] == "append"
+    assert decide(dict(success, pages="skipped"), True)[0] != "close"
     assert decide(success)[0] == "none"
     assert decide(success, True)[0] == "close"
     assert decide(dict(success, published=False), True)[0] == "append"
