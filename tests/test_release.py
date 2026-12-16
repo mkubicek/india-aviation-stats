@@ -125,6 +125,20 @@ def test_latest_complete_window_has_own_dates():
     assert result["value"] == 77979936 and result["period"]["end"] == "2025Q4"
 
 
+@pytest.mark.parametrize("end,width", [("2026-10", 12), ("2026Q3", 4)])
+def test_share_windows_wait_for_backfill(end, width):
+    end = pd.Period(end)
+    both = pd.period_range(end=end, periods=2 * width)
+    gap = both.append(pd.PeriodIndex([end + 2]))
+    latest, previous = chart.complete_share_window_periods(gap, window=width)
+    assert previous + latest == list(both)
+    with pytest.raises(ValueError, match="consecutive"):
+        chart.complete_share_window_periods(gap[1:], window=width)
+    repaired = gap.append(pd.PeriodIndex([end + 1]))
+    latest, previous = chart.complete_share_window_periods(repaired, window=width)
+    assert previous + latest == list(both + 2)
+
+
 def test_absence_after_exit_and_resubmission():
     rows = [
         (2023, m, a, 100, "scheduled_domestic")

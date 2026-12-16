@@ -156,6 +156,9 @@ invalidate passenger measures. The April 2020 scheduled national zero is
 documented separately. Other absent or incomplete months break rolling windows.
 Each card shows the last qualifying window and the calendar-matched comparison.
 A missing comparison or zero denominator leaves growth unavailable.
+Share movers use the latest two adjacent full years (24 consecutive months or
+8 consecutive quarters). The explorer defaults to the latest 12 consecutive
+complete domestic months. Both can end before the latest individual month.
 
 A missing observation between an airport's first and last observations breaks
 its moving total. Outside that span matrices use zero for comparison purposes.

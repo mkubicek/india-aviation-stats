@@ -4,7 +4,10 @@ import csv
 import json
 from pathlib import Path
 
+import pandas as pd
 import yaml
+
+from metrics import latest_complete_span
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/processed"
@@ -83,7 +86,10 @@ def build(out=ROOT / "explore"):
         for r in read("reporting_status")
         if r["dataset"] == "airport_monthly"
     }
-    latest = max(k for k, v in status.items() if v["status"] == "complete")
+    complete = pd.PeriodIndex(
+        [k for k, v in status.items() if v["status"] == "complete"], freq="M"
+    )
+    latest = str(complete.max())
     busiest = sorted(
         (k for k in airports if latest in files[k]["dom"]),
         key=lambda k: -files[k]["dom"][latest][0],
@@ -103,6 +109,7 @@ def build(out=ROOT / "explore"):
             start=first,
             end=max(status),
             complete=latest,
+            window_end=str(latest_complete_span(complete, 12)[-1]),
             busiest=busiest,
             incomplete={
                 k: v["reason"] for k, v in status.items() if v["status"] != "complete"

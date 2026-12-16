@@ -146,8 +146,8 @@ function update() {
   else location.hash = hash;
 }
 function preset(all) {
-  from.value = all ? directory.start : shift(directory.complete, -11);
-  to.value = all ? directory.end : directory.complete;
+  from.value = all ? directory.start : shift(directory.window_end, -11);
+  to.value = all ? directory.end : directory.window_end;
   update();
 }
 function plot(months, dom) {
@@ -415,8 +415,8 @@ async function restore() {
   selected = Object.hasOwn(catalog, key)
     ? key
     : Object.keys(catalog).find((k) => catalog[k].id === key);
-  from.value = hash.get("from") || shift(directory.complete, -11);
-  to.value = hash.get("to") || directory.complete;
+  from.value = hash.get("from") || shift(directory.window_end, -11);
+  to.value = hash.get("to") || directory.window_end;
   results.replaceChildren();
   if (
     !from.value ||
@@ -480,6 +480,7 @@ async function restore() {
 getJSON("explore/index.json")
   .then((data) => {
     directory = data;
+    directory.window_end ??= directory.complete;
     catalog = data.airports;
     for (const field of [from, to]) {
       field.min = data.start;

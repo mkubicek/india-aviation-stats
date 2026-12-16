@@ -146,6 +146,16 @@ def domestic_demand_series(carrier: pd.DataFrame) -> DomesticDemand:
     return DomesticDemand(national, t12, _yoy(national, 12), _yoy(t12, 12))
 
 
+def latest_complete_span(periods: pd.PeriodIndex, width: int) -> pd.PeriodIndex:
+    """Find the newest uninterrupted calendar span without bridging gaps."""
+    periods = periods.unique().sort_values()
+    for stop in range(len(periods), width - 1, -1):
+        span = periods[stop - width : stop]
+        if span[0] + width - 1 == span[-1]:
+            return span
+    raise ValueError(f"No complete span of {width} consecutive periods")
+
+
 def observed_matrix(data):
     # Zero padding outside the observed span. Internal gaps invalidate windows.
     col = "airport_id" if "airport_id" in data else "airport"

@@ -36,8 +36,9 @@ async function dashboard() {
         change,
       );
     }
+    const annual = data.metrics.find((m) => m.id === "trailing_12m");
     const flags = Object.entries(data.incomplete_periods).filter(
-      ([p]) => p > data.latest_complete_month,
+      ([p]) => p > (annual?.period?.end ?? data.latest_complete_month),
     );
     const notice = flags.map(([p, why]) => period(p) + " incomplete. " + why);
     for (const m of data.metrics)

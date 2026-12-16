@@ -35,6 +35,7 @@ from metrics import (
     domestic_demand_series,
     international_gateway_matrix,
     international_gateway_throughput,
+    latest_complete_span,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -475,19 +476,8 @@ def complete_share_window_periods(
     *,
     window: int,
 ) -> tuple[list[pd.Period], list[pd.Period]]:
-    period_index = pd.PeriodIndex(sorted(periods))
-    if period_index.empty:
-        raise ValueError("Cannot build share windows from an empty period index")
-
-    available = set(period_index)
-    latest_end = period_index.max()
-    latest_periods = [latest_end - i for i in range(window - 1, -1, -1)]
-    previous_periods = [latest_end - i for i in range((window * 2) - 1, window - 1, -1)]
-    missing = [p for p in previous_periods + latest_periods if p not in available]
-    if missing:
-        missing_text = ", ".join(str(p) for p in missing)
-        raise ValueError(f"Share windows are incomplete; missing periods: {missing_text}")
-    return latest_periods, previous_periods
+    span = latest_complete_span(pd.PeriodIndex(periods), 2 * window)
+    return list(span[window:]), list(span[:window])
 
 
 def comparison_series(pivot):
