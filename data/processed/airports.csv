@@ -1,0 +1,148 @@
+airport_id,airport,iata,icao,name,city,state,lat,lon,iata_valid_from,iata_valid_to,first_month,last_month
+agra,AGR,AGR,VIAG,Agra Airport,Agra,Uttar Pradesh,27.1557,77.9609,,,2015-04,2026-11
+agatti-island,AGX,AGX,VOAT,Agatti Airport,"Agatti Island, Lakshadweep",Lakshadweep,10.8237,72.176,,,2015-04,2026-11
+ambikapur,AHA,AHA,VEAP,Maa Mahamaya Airport (Darima Airport),"Ambikapur, Chhattisgarh",Chhattisgarh,22.98753,83.19612,,,2024-12,2026-11
+jalandhar,AIP,AIP,VIAX,Adampur Airport (Shri Guru Ravidass Maharaj Ji Airport),"Jalandhar / Hoshiarpur, Punjab",Punjab,31.4338,75.7588,,,2018-05,2026-11
+aizawl,AJL,AJL,VELP,Lengpui Airport,Aizawl,Mizoram,23.8406,92.6197,,,2015-04,2026-11
+ahmedabad,AMD,AMD,VAAH,Sardar Vallabhbhai Patel International Airport,Ahmedabad,Gujarat,23.0772,72.6347,,,2015-04,2026-11
+amritsar,ATQ,ATQ,VIAR,Sri Guru Ram Dass Jee International Airport,Amritsar,Punjab,31.7096,74.7973,,,2015-04,2026-11
+amravati,AVR,AVR,VAAM,Amravati Airport (Belora),Amravati,Maharashtra,20.81461,77.71776,,,2025-04,2026-11
+ayodhya,AYJ,AYJ,VEAY,Maharishi Valmiki International Airport Ayodhyadham,Ayodhya,Uttar Pradesh,26.74774,82.16366,,,2023-12,2026-11
+azamgarh,AZH,AZH,VEAH,Azamgarh Airport,Azamgarh,Uttar Pradesh,26.15333,83.11833,,,2024-03,2024-11
+bhubaneswar,BBI,BBI,VEBS,Biju Patnaik International Airport,Bhubaneswar,Odisha,20.2444,85.8178,,,2015-04,2026-11
+vadodara,BDQ,BDQ,VABO,Vadodara Airport,Vadodara,Gujarat,22.3362,73.2264,,,2015-04,2026-11
+bareilly,BEK,BEK,VIBY,Bareilly Airport,Bareilly,Uttar Pradesh,28.4221,79.4508,,,2021-03,2026-11
+bhuj,BHJ,BHJ,VABJ,Bhuj Airport (Rudra Mata Airport),Bhuj,Gujarat,23.2878,69.6702,,,2015-04,2026-11
+bhopal,BHO,BHO,VABP,Raja Bhoj Airport,Bhopal,Madhya Pradesh,23.2875,77.3372,,,2015-04,2026-11
+bhavnagar,BHU,BHU,VABV,Bhavnagar Airport,Bhavnagar,Gujarat,21.7522,72.1852,,,2015-04,2026-11
+bikaner,BKB,BKB,VIBK,Bikaner Airport (Nal),"Bikaner, Rajasthan",Rajasthan,28.0706,73.2072,,,2017-09,2026-11
+bengaluru,BLR,BLR,VOBL,Kempegowda International Airport,Bengaluru,Karnataka,13.1979,77.7063,,,2015-04,2026-11
+mumbai,BOM,BOM,VABB,Chhatrapati Shivaji Maharaj International Airport,Mumbai,Maharashtra,19.0896,72.8656,,,2015-04,2026-11
+bhogapuram,BPM,VTZ,VOVI,Alluri Sitarama Raju International Airport (Bhogapuram),Bhogapuram,Andhra Pradesh,18.0175,83.4922,2026-08-17,,2026-09,2026-11
+bathinda,BUP,BUP,VIBT,Bathinda Airport (Bhatinda Airport / Bhisiana Air Force Station civil enclave),Bathinda,Punjab,30.2701,74.7558,,,2016-12,2026-10
+kozhikode,CCJ,CCJ,VOCL,Calicut International Airport,Kozhikode,Kerala,11.1368,75.9553,,,2015-04,2026-11
+kolkata,CCU,CCU,VECC,Netaji Subhas Chandra Bose International Airport,Kolkata,West Bengal,22.6547,88.4467,,,2015-04,2026-11
+kadapa,CDP,CDP,VOCP,Kadapa Airport,"Kadapa (formerly Cuddapah), Andhra Pradesh",Andhra Pradesh,14.51315,78.76918,,,2015-06,2026-11
+coimbatore,CJB,CJB,VOCB,Coimbatore International Airport,Coimbatore,Tamil Nadu,11.03,77.0434,,,2015-04,2026-11
+cooch-behar,COH,COH,VECO,Cooch Behar Airport,Cooch Behar,West Bengal,26.3305,89.4672,,,2023-02,2026-05
+kochi,COK,COK,VOCI,Cochin International Airport,Kochi,Kerala,10.152,76.4019,,,2015-04,2026-11
+chitrakoot,CWK,CWK,VECT,Chitrakoot Airport,Chitrakoot,Uttar Pradesh,25.16769,80.9358,,,2024-03,2024-12
+darbhanga,DBR,DBR,VEDH,Darbhanga Airport,Darbhanga,Bihar,26.1928,85.9169,,,2020-11,2026-11
+dehradun,DED,DED,VIDN,Jolly Grant Airport,Dehradun,Uttarakhand,30.1897,78.1803,,,2015-04,2026-11
+delhi,DEL,DEL,VIDP,Indira Gandhi International Airport,Delhi,Delhi,28.5562,77.1,,,2015-04,2026-11
+deoghar,DEP,DGH,VEDO,Deoghar Airport,Deoghar,Jharkhand,24.4318,86.7078,,,2022-07,2026-11
+durgapur,DGH,RDP,VEDG,Durgapur Airport (Kazi Nazrul Islam),Durgapur,West Bengal,23.6225,87.2431,,,2015-05,2026-11
+dharamshala,DHM,DHM,VIGG,Gaggal Airport,Dharamshala,Himachal Pradesh,32.1651,76.2634,,,2015-04,2026-11
+dibrugarh,DIB,DIB,VEMN,Dibrugarh Airport,Dibrugarh,Assam,27.4839,95.0169,,,2015-04,2026-11
+diu,DIU,DIU,VADU,Diu Airport,Diu,Dadra and Nagar Haveli and Daman and Diu,20.71419,70.92185,,,2015-04,2026-11
+dimapur,DMU,DMU,VEMR,Dimapur Airport,Dimapur,Nagaland,25.8839,93.7711,,,2015-04,2026-11
+datia,DPP,DPP,VIDT,Datia Airport,Datia,Madhya Pradesh,25.64997,78.50317,,,2025-05,2025-10
+noida,DXN,DXN,VIND,Noida International Airport,Jewar,Uttar Pradesh,28.1646,77.5801,,,2026-06,2026-11
+guwahati,GAU,GAU,VEGT,Lokpriya Gopinath Bordoloi International Airport,Guwahati,Assam,26.1061,91.5859,,,2015-04,2026-11
+gaya,GAY,GAY,VEGY,Gaya Airport,Gaya,Bihar,24.7443,84.9512,,,2015-04,2026-11
+kalaburagi,GBI,GBI,VOGB,Kalaburagi Airport,Kalaburagi,Karnataka,17.319,76.8297,,,2019-11,2026-11
+gondia,GDB,GDB,VAGD,Gondia Airport (Birsi Airport),Gondia,Maharashtra,21.52682,80.29035,,,2022-03,2026-04
+dabolim,GOI,GOI,VOGO,Dabolim Airport,Goa,Goa,15.3808,73.8314,,,2015-04,2026-11
+goa-combined,GOI_GOX,,,Goa (Dabolim and Mopa combined),Goa,Goa,,,,,,
+gorakhpur,GOP,GOP,VEGK,Gorakhpur Airport,Gorakhpur,Uttar Pradesh,26.7397,83.4497,,,2015-09,2026-11
+mopa,GOX,GOX,VOGA,Manohar International Airport (Mopa),Goa,Goa,15.7414,73.8583,,,2023-01,2026-11
+gwalior,GWL,GWL,VIGR,Gwalior Airport (Rajmata Vijayaraje Scindia Terminal),Gwalior,Madhya Pradesh,26.2933,78.2278,,,2015-04,2026-11
+hubli,HBX,HBX,VOHB,Hubli Airport,Hubli,Karnataka,15.3617,75.0849,,,2015-05,2026-11
+hindon,HDO,HDO,VIDX,"Hindon Airport (Civil Enclave, Hindan Air Force Station)",Ghaziabad,Uttar Pradesh,28.7077,77.3589,,,2019-10,2026-11
+itanagar,HGI,HGI,VEHO,Hollongi Airport (Donyi Polo),Itanagar,Arunachal Pradesh,27.1631,93.6645,,,2022-11,2026-11
+khajuraho,HJR,HJR,VEKO,Khajuraho Airport,"Khajuraho, Madhya Pradesh",Madhya Pradesh,24.8172,79.9186,,,2015-04,2026-11
+aligarh,HRH,HRH,VIAH,Aligarh Airport,Aligarh,Uttar Pradesh,27.86144,78.1454,,,2024-03,2024-12
+hirasar,HSR,HSR,VAHS,Rajkot International Airport (Hirasar),Rajkot,Gujarat,22.37882,71.03939,,,2023-09,2026-11
+hisar,HSS,HSS,VIHR,Maharaja Agrasen Airport (Hisar),Hisar,Haryana,29.18606,75.74142,,,2021-01,2026-11
+halwara,HWR,HWR,VIHX,Halwara International Airport,Ludhiana,Punjab,30.7485,75.6298,,,2026-05,2026-11
+hyderabad,HYD,HYD,VOHS,Rajiv Gandhi International Airport,Hyderabad,Telangana,17.2403,78.4294,,,2015-04,2026-11
+indore,IDR,IDR,VAID,Devi Ahilyabai Holkar Airport,Indore,Madhya Pradesh,22.7218,75.8011,,,2015-04,2026-11
+imphal,IMF,IMF,VEIM,Imphal Airport,Imphal,Manipur,24.76,93.8967,,,2015-04,2026-11
+nashik,ISK,ISK,VAOZ,Nashik Airport (Ozar Airport / Gandhinagar Airport),Nashik,Maharashtra,20.1191,73.9129,,,2017-12,2026-11
+agartala,IXA,IXA,VEAT,Maharaja Bir Bikram Airport,Agartala,Tripura,23.887,91.2404,,,2015-04,2026-11
+siliguri,IXB,IXB,VEBD,Bagdogra Airport,Siliguri,West Bengal,26.6812,88.3286,,,2015-04,2026-11
+chandigarh,IXC,IXC,VICG,Chandigarh International Airport,Chandigarh,Chandigarh,30.6735,76.7885,,,2015-04,2026-11
+prayagraj,IXD,IXD,VEAB,Prayagraj Airport (formerly Allahabad Airport),Prayagraj (Allahabad),Uttar Pradesh,25.4401,81.7339,,,2015-04,2026-11
+mangaluru,IXE,IXE,VOML,Mangalore International Airport,Mangaluru,Karnataka,12.9614,74.8901,,,2015-04,2026-11
+belagavi,IXG,IXG,VOBM,Belagavi Airport (Belgaum Airport / Sambra Airport),Belagavi (Belgaum),Karnataka,15.8593,74.6183,,,2015-04,2026-11
+north-lakhimpur,IXI,IXI,VELR,Lilabari Airport (North Lakhimpur Airport),North Lakhimpur,Assam,27.29568,94.09727,,,2015-04,2026-11
+jammu,IXJ,IXJ,VIJU,Jammu Airport,Jammu,Jammu & Kashmir,32.6891,74.8374,,,2015-04,2026-11
+keshod,IXK,IXK,VAKS,Keshod Airport,Keshod,Gujarat,21.3171,70.2704,,,2022-10,2026-11
+leh,IXL,IXL,VILH,Kushok Bakula Rimpochee Airport,Leh,Ladakh,34.1359,77.5465,,,2015-04,2026-11
+madurai,IXM,IXM,VOMD,Madurai Airport,Madurai,Tamil Nadu,9.8345,78.0934,,,2015-04,2026-11
+pathankot,IXP,IXP,VIPK,Pathankot Airport,Pathankot,Punjab,32.23361,75.63444,,,2018-04,2022-09
+ranchi,IXR,IXR,VERC,Birsa Munda Airport,Ranchi,Jharkhand,23.3143,85.3217,,,2015-04,2026-11
+silchar,IXS,IXS,VEKU,Silchar Airport,Silchar,Assam,24.9129,92.9787,,,2015-04,2026-11
+pasighat,IXT,IXT,VEPG,Pasighat Airport,Pasighat,Arunachal Pradesh,28.06479,95.33695,,,2018-05,2026-11
+aurangabad,IXU,IXU,VAAU,Chhatrapati Sambhaji Maharaj Airport,Aurangabad,Maharashtra,19.86287,75.39631,,,2015-04,2026-11
+jamshedpur,IXW,IXW,VEJS,Sonari Airport,Jamshedpur,Jharkhand,22.81371,86.16898,,,2023-01,2026-08
+bidar,IXX,IXX,VOBR,Bidar Airport,Bidar,Karnataka,17.9081,77.4871,,,2020-02,2026-10
+kandla,IXY,IXY,VAKE,Kandla Airport (Gandhidham Airport),"Kandla / Gandhidham, Gujarat",Gujarat,23.1127,70.1003,,,2017-07,2026-04
+port-blair,IXZ,IXZ,VOPB,Veer Savarkar International Airport,Port Blair,Andaman & Nicobar,11.6412,92.7297,,,2015-04,2026-11
+jaipur,JAI,JAI,VIJP,Jaipur International Airport,Jaipur,Rajasthan,26.8242,75.8122,,,2015-04,2026-11
+jodhpur,JDH,JDH,VIJO,Jodhpur Airport,Jodhpur,Rajasthan,26.2511,73.0489,,,2015-04,2026-11
+jamnagar,JGA,JGA,VAJM,Jamnagar Airport (Civil Enclave Govardhanpur),Jamnagar,Gujarat,22.4655,70.0126,,,2015-04,2026-11
+jagdalpur,JGB,JGB,VEJR,Maa Danteswari Airport,Jagdalpur,Chhattisgarh,19.0743,82.0368,,,2018-06,2026-11
+jalgaon,JLG,JLG,VAJL,Jalgaon Airport,"Jalgaon, Maharashtra",Maharashtra,20.96268,75.62749,,,2017-12,2026-11
+jabalpur,JLR,JLR,VAJB,Jabalpur Airport,Jabalpur,Madhya Pradesh,23.1778,80.052,,,2015-04,2026-11
+jharsuguda,JRG,JRG,VEJH,Veer Surendra Sai Airport,Jharsuguda,Odisha,21.9135,84.0504,,,2019-03,2026-11
+jorhat,JRH,JRH,VEJT,Jorhat Airport,Jorhat,Assam,26.7315,94.1753,,,2015-04,2026-11
+jaisalmer,JSA,JSA,VIJR,Jaisalmer Airport,Jaisalmer,Rajasthan,26.8887,70.865,,,2017-10,2026-11
+kushinagar,KBK,KBK,VEKI,Kushinagar International Airport,Kushinagar,Uttar Pradesh,26.77653,83.88921,,,2021-11,2023-11
+kurnool,KJB,KJB,VOKU,Kurnool Airport (Uyyalawada Narasimha Reddy Airport / Orvakal Airport),Kurnool,Andhra Pradesh,15.71629,78.16923,,,2021-03,2026-11
+kolhapur,KLH,KLH,VAKP,Chhatrapati Rajaram Maharaj Airport,Kolhapur,Maharashtra,16.6647,74.2894,,,2018-04,2026-11
+kanpur,KNU,KNU,VECX,Kanpur Airport,Kanpur,Uttar Pradesh,26.4414,80.3648,,,2016-12,2026-11
+ajmer,KQH,KQH,VIKG,Kishangarh Airport,Ajmer / Kishangarh,Rajasthan,26.59101,74.81296,,,2018-10,2026-11
+kullu,KUU,KUU,VIBR,Kullu-Manali Airport (Bhuntar),Kullu,Himachal Pradesh,31.8767,77.1544,,,2015-04,2026-11
+lucknow,LKO,LKO,VILK,Chaudhary Charan Singh International Airport,Lucknow,Uttar Pradesh,26.7606,80.8893,,,2015-04,2026-11
+sahnewal,LUH,LUH,VILD,Sahnewal Airport,Ludhiana,Punjab,30.8547,75.9526,,,2017-09,2025-09
+chennai,MAA,MAA,VOMM,Chennai International Airport,Chennai,Tamil Nadu,12.9941,80.1709,,,2015-04,2026-11
+kannur,MAQ,CNN,VOKN,Kannur International Airport,Kannur,Kerala,11.9186,75.5472,,,2018-12,2026-11
+mundra,MDA,,VAMA,Mundra Airport,"Mundra, Gujarat",Gujarat,22.83479,69.76541,,,2018-02,2026-11
+mysore,MYQ,MYQ,VOMY,Mysore Airport (Mandakalli Airport),Mysore (Mysuru),Karnataka,12.22975,76.65368,,,2015-09,2026-11
+moradabad,MZS,MZS,VIMB,Moradabad Mundha Pande Airport,Moradabad,Uttar Pradesh,28.81746,78.92187,,,2024-08,2024-11
+nagpur,NAG,NAG,VANP,Dr. Babasaheb Ambedkar International Airport,Nagpur,Maharashtra,21.0922,79.0472,,,2015-04,2026-11
+nanded,NDC,NDC,VAND,Nanded Airport (Shri Guru Gobind Singh Ji Airport),Nanded,Maharashtra,19.1833,77.3167,,,2017-04,2026-11
+daman,NMB,NMB,VADN,Daman Airport,Daman,Dadra and Nagar Haveli and Daman and Diu,20.4344,72.8432,,,2026-07,2026-11
+navi-mumbai,NMIA,NMI,VANM,Navi Mumbai International Airport,Navi Mumbai,Maharashtra,18.8853,73.1185,,,2026-01,2026-11
+pithoragarh,NNS,,VIPG,Naini-Saini Airport,Pithoragarh,Uttarakhand,29.5936,80.2392,,,2019-01,2026-11
+bilaspur,PAB,PAB,VEBU,Bilasa Devi Kevat Airport,Bilaspur,Chhattisgarh,21.9884,82.111,,,2021-03,2026-11
+patna,PAT,PAT,VEPT,Jay Prakash Narayan International Airport,Patna,Bihar,25.5913,85.088,,,2015-04,2026-11
+porbandar,PBD,PBD,VAPR,Porbandar Airport,Porbandar,Gujarat,21.64952,69.65641,,,2015-04,2026-11
+pantnagar,PGH,PGH,VIPT,Pantnagar Airport,"Pantnagar, Uttarakhand",Uttar Pradesh,29.0334,79.4737,,,2015-04,2026-11
+pune,PNQ,PNQ,VAPO,Pune Airport,Pune,Maharashtra,18.5822,73.9197,,,2015-04,2026-11
+puducherry,PNY,PNY,VOPC,Puducherry Airport,Puducherry,Pondicherry,11.968,79.812,,,2015-04,2026-11
+purnea,PXN,PXN,VEPU,Purnea Airport,Purnea,Bihar,25.7596,87.41,,,2025-09,2026-11
+jeypore,PYB,PYB,VEJP,Jeypore Airport,Jeypore,Odisha,18.88,82.5519,,,2022-10,2026-11
+gangtok,PYG,PYG,VEPY,Pakyong Airport,Gangtok,Sikkim,27.2259,88.5862,,,2018-10,2024-06
+rajkot,RAJ,RAJ,VARK,Rajkot Airport,Rajkot,Gujarat,22.3092,70.7795,,,2015-04,2025-12
+rewa,REW,REW,VERW,Rewa Airport,Rewa,Madhya Pradesh,24.5034,81.2203,,,2024-11,2026-11
+rajamahendravaram,RJA,RJA,VORY,Rajahmundry Airport,Rajamahendravaram (Rajahmundry),Andhra Pradesh,17.1058,81.8132,,,2015-04,2026-11
+raipur,RPR,RPR,VERP,Swami Vivekananda Airport,Raipur,Chhattisgarh,21.1804,81.7388,,,2015-04,2026-11
+shivamogga,RQY,RQY,VOSH,Shivamogga Airport (Rashtrakavi Kuvempu Airport),"Shivamogga (Shimoga), Karnataka",Karnataka,13.85802,75.61887,,,2023-08,2026-11
+rourkela,RRK,RRK,VERK,Rourkela Airport,Rourkela,Odisha,22.25657,84.81519,,,2023-01,2026-11
+dhubri,RUP,RUP,VERU,Rupsi Airport,Dhubri,Assam,26.14187,89.90789,,,2021-05,2026-10
+shirdi,SAG,SAG,VASD,Shirdi Airport,Shirdi,Maharashtra,19.68921,74.37365,,,2017-10,2026-11
+malvan,SDW,SDW,VOSR,Sindhudurg Airport (Chipi Airport),Malvan (Sindhudurg district),Maharashtra,16.00255,73.52985,,,2021-10,2026-11
+shillong,SHL,SHL,VEBI,Shillong Airport (Umroi),Shillong,Meghalaya,25.7036,91.9787,,,2015-04,2026-11
+shimla,SLV,SLV,VISM,Shimla Airport (Jubbarhatti),Shimla,Himachal Pradesh,31.0818,77.068,,,2017-04,2026-11
+solapur,SSE,SSE,VASL,Solapur Airport,Solapur,Maharashtra,17.628,75.9348,,,2025-06,2026-08
+surat,STV,STV,VASU,Surat Airport,Surat,Gujarat,21.1141,72.7418,,,2015-04,2026-11
+srinagar,SXR,SXR,VISR,Sheikh ul-Alam International Airport,Srinagar,Jammu & Kashmir,33.9871,74.7742,,,2015-04,2026-11
+salem,SXV,SXV,VOSM,Salem Airport,Salem,Tamil Nadu,11.7833,78.0656,,,2018-03,2026-11
+thoothukudi,TCR,TCR,VOTK,Thoothukudi Airport (Tuticorin Airport),Thoothukudi (Tuticorin),Tamil Nadu,8.72424,78.0258,,,2015-04,2026-11
+tezu,TEI,TEI,VETJ,Tezu Airport,Tezu,Arunachal Pradesh,27.9412,96.1344,,,2021-08,2026-11
+tezpur,TEZ,TEZ,VETZ,Tezpur Airport (Salonibari),Tezpur,Assam,26.7091,92.7847,,,2015-04,2024-09
+tirupati,TIR,TIR,VOTP,Tirupati Airport,Tirupati,Andhra Pradesh,13.6325,79.5433,,,2015-04,2026-11
+thiruvananthapuram,TRV,TRV,VOTV,Trivandrum International Airport,Thiruvananthapuram,Kerala,8.4821,76.92,,,2015-04,2026-11
+tiruchirappalli,TRZ,TRZ,VOTR,Tiruchirappalli International Airport,Tiruchirappalli,Tamil Nadu,10.7654,78.7097,,,2015-04,2026-11
+udaipur,UDR,UDR,VAUD,Maharana Pratap Airport,Udaipur,Rajasthan,24.6177,73.8961,,,2015-04,2026-11
+utkela,UKE,UKE,VEUK,Utkela Airport,Utkela (Kalahandi),Odisha,20.09778,83.18333,,,2023-08,2026-11
+vidyanagar,VDY,VDY,VOJV,Jindal Vijayanagar Airport,Vidyanagar (Toranagallu),Karnataka,15.17592,76.63303,,,2017-10,2026-11
+vijayawada,VGA,VGA,VOBZ,Vijayawada Airport,Vijayawada,Andhra Pradesh,16.53001,80.80489,,,2015-04,2026-11
+varanasi,VNS,VNS,VEBN,Lal Bahadur Shastri International Airport,Varanasi,Uttar Pradesh,25.4524,82.8593,,,2015-04,2026-11
+shravasti,VSV,VSV,VISV,Shravasti Airport,Shravasti,Uttar Pradesh,27.49973,82.03293,,,2024-03,2024-12
+visakhapatnam,VTZ,VTZ,VEVZ,Visakhapatnam Airport,Visakhapatnam,Andhra Pradesh,17.7212,83.2245,,2026-08-16,2015-04,2026-07
+visakhapatnam-transition,VTZ_BPM,,,Visakhapatnam and Bhogapuram (transfer period),Visakhapatnam,Andhra Pradesh,,,,,2026-08,2026-08
+ziro,ZER,ZER,VEZO,Zero Airport,"Ziro, Arunachal Pradesh",Arunachal Pradesh,27.5883,93.8281,,,2022-10,2026-06
+uttarlai,name:uttarlai,,VIUT,Uttarlai Air Force Station,"Barmer, Rajasthan",Rajasthan,25.813,71.4823,,,2023-04,2023-12

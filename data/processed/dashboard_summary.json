@@ -1,21 +1,76 @@
 {
-  "data_date": "2026-10-12",
+  "data_date": "2026-12-16",
   "domestic": {
-    "airport_throughput_latest_month": 24252956,
+    "airport_throughput_latest_month": 26589950,
     "airports_latest_month": 125,
-    "latest_month": "2026-08",
-    "latest_month_passengers_carried": 12126478,
-    "latest_month_yoy_pct": -6.3,
+    "latest_month": "2026-10",
+    "latest_month_passengers_carried": 13294975,
+    "latest_month_yoy_pct": -5.2261,
     "passengers_metric": "scheduled_domestic_passengers_carried",
-    "trailing_12m_passengers_carried": 166685863,
-    "trailing_12m_yoy_pct": -0.0
+    "trailing_12m_passengers_carried": 165131036,
+    "trailing_12m_yoy_pct": -0.9641
   },
-  "fingerprint": "sha256:5ab06dfdeeabf312130652b1b48a1110751ab5d66353148a0fcc02b05e6ff22e",
-  "generated_date": "2026-10-12",
+  "fingerprint": "sha256:9859f1230406d0f0b6cde6c0cf2cea6547b91af962a7681d4e275adcd82f721c",
+  "generated_date": "2026-12-16",
+  "incomplete_periods": {
+    "2026-11": "SpiceJet has not submitted the required data due to internal issues."
+  },
   "international": {
     "gateways_latest_quarter": 30,
-    "latest_4q_passengers": 76027579,
-    "latest_4q_yoy_pct": 1.5,
-    "latest_quarter": "2026Q2"
-  }
+    "latest_4q_passengers": 75553434,
+    "latest_4q_yoy_pct": -0.9871,
+    "latest_quarter": "2026Q3"
+  },
+  "latest_complete_month": "2026-10",
+  "metrics": [
+    {
+      "change_label": "\u22125.2%",
+      "change_ratio": -0.052260770422553504,
+      "compare": {
+        "end": "2025-10",
+        "start": "2025-10",
+        "value": 14028094
+      },
+      "id": "latest_month",
+      "period": {
+        "end": "2026-10",
+        "start": "2026-10"
+      },
+      "status": "incomplete",
+      "value": 13294975
+    },
+    {
+      "change_label": "\u22121.0%",
+      "change_ratio": -0.009641163452323798,
+      "compare": {
+        "end": "2025-10",
+        "start": "2024-11",
+        "value": 166738590
+      },
+      "id": "trailing_12m",
+      "period": {
+        "end": "2026-10",
+        "start": "2025-11"
+      },
+      "status": "incomplete",
+      "value": 165131036
+    },
+    {
+      "change_label": "\u22121.0%",
+      "change_ratio": -0.009871025803920963,
+      "compare": {
+        "end": "2025Q3",
+        "start": "2024Q4",
+        "value": 76306659
+      },
+      "id": "international_4q",
+      "period": {
+        "end": "2026Q3",
+        "start": "2025Q4"
+      },
+      "status": "complete",
+      "value": 75553434
+    }
+  ],
+  "schema_version": "2.0"
 }

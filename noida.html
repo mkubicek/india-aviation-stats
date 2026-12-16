@@ -1,156 +1,157 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="stylesheet" href="tables.css">
+  <script defer src="tables.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Noida International Airport | india-aviation-stats</title>
   <meta name="description" content="What published DGCA data says about the market Noida International Airport (DXN) enters.">
   <meta property="og:title" content="Noida International Airport: DGCA data in charts">
   <meta property="og:image" content="https://mkubicek.github.io/india-aviation-stats/charts/noida/noida_ramp_benchmark.png">
+  <link rel="stylesheet" href="site.css">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background: #f9f9f7;
-      color: #0b0b0b;
-      font-family: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      line-height: 1.6;
-    }
-    .container { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
-    header.mast { border-bottom: 2px solid #0b0b0b; padding-bottom: 1.2rem; margin-bottom: 0.6rem; }
-    .kicker { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: #2a78d6; font-weight: 600; margin-bottom: 0.6rem; }
-    h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; margin-bottom: 0.6rem; }
-    .lede { font-family: Georgia, "Times New Roman", serif; font-size: 1.05rem; color: #52514e; max-width: 62ch; }
-    .meta { font-size: 0.8rem; color: #898781; margin-top: 0.9rem; }
-    .meta a { color: #2a78d6; }
+    .kicker { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: #185ea9; font-weight: 600; margin-bottom: .65rem; }
+    .meta { font-size: .9rem; margin-top: .9rem; }
     .section-rule { margin: 2.8rem 0 0.4rem; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: #52514e; display: flex; align-items: center; gap: 0.9rem; }
     .section-rule::after { content: ""; flex: 1; border-top: 1px solid #e1e0d9; }
     .exhibit { margin-top: 1.6rem; }
-    .standfirst { font-family: Georgia, "Times New Roman", serif; font-size: 0.95rem; color: #52514e; max-width: 72ch; margin-bottom: 0.7rem; }
-    .chart-img { display: block; width: 100%; height: auto; background: #fcfcfb; border: 1px solid #e1e0d9; border-radius: 6px; padding: 4px; }
-    .pending { border: 1px solid #e1e0d9; background: #fcfcfb; border-radius: 6px; padding: 1.1rem 1.3rem; font-size: 0.9rem; color: #52514e; }
-    .register { list-style: none; max-width: 78ch; }
+    .standfirst { padding: 1rem 1.25rem; }
+    .chart-img { display: block; width: 100%; height: auto; }
+    .pending { margin: .8rem 1.25rem; }
+    .register { list-style: none; max-width: 88ch; margin: 0; padding: 0 1.25rem 1rem; }
     .register li { font-size: 0.92rem; color: #52514e; padding: 0.55rem 0; border-bottom: 1px solid #e1e0d9; }
     .register li:last-child { border-bottom: none; }
     .register strong { color: #0b0b0b; }
-    footer { margin-top: 3rem; font-size: 0.8rem; color: #898781; border-top: 1px solid #e1e0d9; padding-top: 1rem; }
-    footer a { color: #2a78d6; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <nav aria-label="Main"><a href="index.html">India Aviation Stats</a><a href="explore.html">Airport explorer</a><a href="noida.html" aria-current="page">Noida</a></nav>
+  <main>
     <header class="mast">
       <p class="kicker">Noida International Airport (DXN) · DGCA data</p>
-      <h1>The market Noida enters, in charts</h1>
-      <p class="lede">The national market a new Delhi-region airport joins, the region it serves, and the
-      ramp-up playbook written by India's other dual-airport systems. Every number is computed from
-      published DGCA tables, every chart carrying its own caveat.</p>
-      <p class="meta">Delhi (DEL) data is used throughout as an observable NCR proxy; nothing here is a
-      Noida forecast. <a href="index.html">&larr; Main dashboard</a></p>
+      <h1>Noida and the Delhi region</h1>
+      <p>Compare domestic demand, Delhi’s route network and the first months of service at new airports.</p>
+      <p class="meta">Delhi (DEL) provides regional context. These comparisons cannot predict Noida’s traffic.</p>
     </header>
       <h2 class="section-rule"><span>The market Noida enters</span></h2>
       <section class="exhibit">
-        <p class="standfirst">Every early Noida number reads against this national baseline.</p>
-        <img class="chart-img" src="charts/noida/noida_growth_pause.png" alt="noida growth pause" loading="lazy">
+        <p class="standfirst">National passenger totals give context for Noida’s first months of traffic.</p>
+        <a href="charts/noida/noida_growth_pause.png"><img class="chart-img" src="charts/noida/noida_growth_pause.png" alt="India&#x27;s domestic market fell 1.0% in the latest 12 months, against a 5.6%-a-year 10-year trend. Scheduled domestic passengers carried, trailing 12-month total, counted once per journey · 2025-11–2026-10 vs 2024-11–2025-10 · 10-year compound growth. The data cannot distinguish a cyclical pause from a structural slowdown; early Noida traffic reads against this baseline. Source coverage 2015-01 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_growth_pause.csv">Download CSV</a></details>
       </section>
       <section class="exhibit">
-        <p class="standfirst">Capacity-led and demand-led pauses have different implications for a market entrant; the two series separate them.</p>
-        <img class="chart-img" src="charts/noida/noida_supply_demand.png" alt="noida supply demand" loading="lazy">
+        <p class="standfirst">Compare the distance passengers travelled with the seat capacity airlines offered.</p>
+        <a href="charts/noida/noida_supply_demand.png"><img class="chart-img" src="charts/noida/noida_supply_demand.png" alt="Domestic seat-km capacity moved +15% in three years; passenger-km demand +12%. Scheduled domestic trailing-12-month totals, indexed to 100 in Oct 2023, through Oct 2026; both series are distance-weighted. Both series weight by distance; passenger journeys moved +10% on the same window. The data cannot show whether capacity followed demand or constrained it. Source coverage 2015-01 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_supply_demand.csv">Download CSV</a></details>
       </section>
       <section class="exhibit">
-        <p class="standfirst">The realistic opportunity for a new airport is the middle market, not the metro trunk.</p>
-        <img class="chart-img" src="charts/noida/noida_beyond_trunk.png" alt="noida beyond trunk" loading="lazy">
+        <p class="standfirst">How much domestic traffic flies outside the busiest routes?</p>
+        <a href="charts/noida/noida_beyond_trunk.png"><img class="chart-img" src="charts/noida/noida_beyond_trunk.png" alt="51% of domestic flying is outside the top-50 routes (was 34% in 2017). Share of domestic route passengers on city pairs outside each year&#x27;s 50 busiest, complete years. A structural shift in demand geography; it does not by itself establish which off-trunk routes are viable from any airport. Source coverage 2015-04 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_beyond_trunk.csv">Download CSV</a></details>
       </section>
       <section class="exhibit">
-        <p class="standfirst">How much demand sits beyond the metros, and beyond the Tier-1 cities, frames what a second NCR airport can serve directly.</p>
-        <img class="chart-img" src="charts/noida/noida_small_city_share.png" alt="noida small city share" loading="lazy">
+        <p class="standfirst">See how the share of traffic outside metropolitan airports has changed.</p>
+        <a href="charts/noida/noida_small_city_share.png"><img class="chart-img" src="charts/noida/noida_small_city_share.png" alt="Non-metro airports handle 43% of national throughput; 17 pp of it beyond the Tier-1 cities. Share of national airport throughput outside the 6 metro airports, complete years, split by this project&#x27;s own tier bands (mappings.yaml; not a DGCA or AAI classification). Throughput counts each passenger at both endpoint airports; the tier bands are project-defined presentation, not an official classification. Source coverage 2015-04 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_small_city_share.csv">Download CSV</a></details>
       </section>
       <section class="exhibit">
-        <p class="standfirst">Two groups carry most of India's domestic passengers; that is the counterparty structure any new airport faces.</p>
-        <img class="chart-img" src="charts/noida/noida_airline_groups.png" alt="noida airline groups" loading="lazy">
+        <p class="standfirst">The airline groups use today’s membership across the full comparison period.</p>
+        <a href="charts/noida/noida_airline_groups.png"><img class="chart-img" src="charts/noida/noida_airline_groups.png" alt="IndiGo and the Air India group carried 91% of domestic passengers in 2025 (was 56% in 2015). Share of scheduled domestic passengers carried, complete calendar years · groups consolidated retrospectively as constituted today · omitted as incomplete: 2017. Air India group = Air India, Air India Express, AIX Connect, AirAsia India, Vistara, today&#x27;s membership applied across the full window; DGCA does not publish airline traffic per airport. Source coverage 2015-01 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_airline_groups.csv">Download CSV</a></details>
       </section>
       <h2 class="section-rule"><span>The region</span></h2>
       <section class="exhibit">
-        <p class="standfirst">The capital region's depth is the structural case for a third airport.</p>
-        <img class="chart-img" src="charts/noida/noida_ncr_vs_mmr.png" alt="noida ncr vs mmr" loading="lazy">
+        <p class="standfirst">Compare passenger movements at the airports serving Delhi and Mumbai.</p>
+        <a href="charts/noida/noida_ncr_vs_mmr.png"><img class="chart-img" src="charts/noida/noida_ncr_vs_mmr.png" alt="Delhi-region airports handled 56M passenger movements in 2025; Mumbai-region 38M. Annual domestic airport throughput · DEL+HDO vs BOM · complete calendar years 2017–2025. Airport throughput (arrivals + departures), not unique passengers. A complete year is national; an individual airport may have fewer published rows in it. Source coverage 2015-04 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_ncr_vs_mmr.csv">Download CSV</a></details>
       </section>
       <section class="exhibit">
-        <p class="standfirst">How fast the incumbent grows against the rest of the country frames the spillover case.</p>
-        <img class="chart-img" src="charts/noida/noida_del_vs_rest.png" alt="noida del vs rest" loading="lazy">
+        <p class="standfirst">How did Delhi’s domestic traffic change relative to other Indian airports?</p>
+        <a href="charts/noida/noida_del_vs_rest.png"><img class="chart-img" src="charts/noida/noida_del_vs_rest.png" alt="DEL grew +7.2% in three years; the rest of India&#x27;s airports grew +10.8%. Trailing-12-month domestic airport passenger movements, indexed to 100 in Oct 2023, through Oct 2026; DEL vs all other airports combined (107 with traffic at the base, 119 at the latest). Throughput, not capacity: the data cannot attribute DEL&#x27;s pace to demand or to slot and terminal limits. 10 airports entered service inside the window and contribute 5.7M of the rest-of-India growth. Source coverage 2015-04 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_del_vs_rest.csv">Download CSV</a></details>
       </section>
       <section class="exhibit">
-        <p class="standfirst">Delhi is the international benchmark a second NCR airport gets measured against.</p>
-        <img class="chart-img" src="charts/noida/noida_del_international.png" alt="noida del international" loading="lazy">
+        <p class="standfirst">Delhi’s share of India’s international traffic is measured by quarter.</p>
+        <a href="charts/noida/noida_del_international.png"><img class="chart-img" src="charts/noida/noida_del_international.png" alt="DEL is India&#x27;s largest international gateway: 28% of Indian gateway throughput. DEL share of international passenger throughput across Indian gateway airports, trailing 4 published quarters. Endpoint traffic at Indian gateways only; DGCA does not publish which foreign routes carry it. Source coverage 2015Q1 to 2026Q3." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_del_international.csv">Download CSV</a></details>
       </section>
       <section class="exhibit">
-        <p class="standfirst">Slot planning starts with the shape of a Delhi year, not its size.</p>
-        <img class="chart-img" src="charts/noida/noida_del_seasonality.png" alt="noida del seasonality" loading="lazy">
+        <p class="standfirst">Compare Delhi’s typical peak and quiet months across complete years.</p>
+        <a href="charts/noida/noida_del_seasonality.png"><img class="chart-img" src="charts/noida/noida_del_seasonality.png" alt="Delhi&#x27;s throughput peaks in Dec (+6.5% vs its average month) and troughs in Feb (-4.9%). Median monthly index of DEL domestic throughput across 7 complete years (2017–2025, excluding 2020, 2021) · 100 = that year&#x27;s average month · Dec was the peak month in 4 of 7 years · red above average, blue below. Including 2020-2021 the Dec median reads +7.4% and Feb -3.2%. The incumbent&#x27;s seasonality is NCR context, not a DXN forecast. Source coverage 2015-04 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_del_seasonality.csv">Download CSV</a></details>
       </section>
       <section class="exhibit">
-        <p class="standfirst">Catchment context: the traffic Uttar Pradesh's own airports already handle.</p>
-        <img class="chart-img" src="charts/noida/noida_up_catchment.png" alt="noida up catchment" loading="lazy">
+        <p class="standfirst">These Uttar Pradesh airports lie outside the Delhi region.</p>
+        <a href="charts/noida/noida_up_catchment.png"><img class="chart-img" src="charts/noida/noida_up_catchment.png" alt="UP&#x27;s airports beyond the NCR handle 12.0M passenger movements a year. Trailing-12-month passenger movements, UP airports outside the NCR set (DEL, HDO, DXN excluded) · total = 9 airports with windows ending Oct 2026 · 3-year growth omitted: the airport set changed inside the window. Proximity does not establish catchment overlap with DXN; one unpublished month voids the twelve windows spanning it; the growth label marks the largest absolute gain. Source coverage 2015-04 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_up_catchment.csv">Download CSV</a></details>
       </section>
       <section class="exhibit">
-        <p class="standfirst">Delhi's observable markets are the research queue for Noida's route development.</p>
-        <img class="chart-img" src="charts/noida/noida_delhi_menu.png" alt="noida delhi menu" loading="lazy">
+        <p class="standfirst">Delhi’s busiest domestic routes show which markets already have service.</p>
+        <a href="charts/noida/noida_delhi_menu.png"><img class="chart-img" src="charts/noida/noida_delhi_menu.png" alt="Delhi&#x27;s 15 largest route markets: IXB (Siliguri) grew fastest (+27%). Bidirectional DEL city-pair passengers, Nov 2025–Oct 2026 vs Nov 2024–Oct 2025 · top 15 of 98 observed markets. Delhi (DEL) is an observable NCR proxy: a research queue, not a Noida forecast or route recommendation. Source coverage 2015-04 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_delhi_menu.csv">Download CSV</a></details>
       </section>
-      <h2 class="section-rule"><span>The playbook</span></h2>
+      <h2 class="section-rule"><span>New airport comparisons</span></h2>
       <section class="exhibit">
-        <p class="standfirst">The bounding curves (scale-up, replication, flatline) frame first-24-month expectations.</p>
-        <img class="chart-img" src="charts/noida/noida_ramp_benchmark.png" alt="noida ramp benchmark" loading="lazy">
-      </section>
-      <section class="exhibit">
-        <p class="standfirst">Navi Mumbai is the closest live analogue; its monthly share of the Mumbai system is the leading indicator.</p>
-        <img class="chart-img" src="charts/noida/noida_nmia_tracker.png" alt="noida nmia tracker" loading="lazy">
+        <p class="standfirst">Compare passenger traffic from each airport’s first published month.</p>
+        <a href="charts/noida/noida_ramp_benchmark.png"><img class="chart-img" src="charts/noida/noida_ramp_benchmark.png" alt="Newcomer ramp-ups: NMI at 393K by month 10; GOX at 367K by month 24; DXN at 75K by month 5; HDO under 3K throughout. Monthly airport passenger movements in each airport&#x27;s first 24 calendar months · windows: GOX 2023-01–2024-12, NMI 2026-01–2026-10, HDO 2019-10–2021-09, DXN 2026-06–2026-10. A first observed month may be partial (mid-month opening); months with no published DGCA row appear as line gaps. Analogues differ in catchment, era, and operating model; they bound plausibility, they do not predict. Source coverage 2015-04 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_ramp_benchmark.csv">Download CSV</a></details>
       </section>
       <section class="exhibit">
-        <p class="standfirst">Incumbent versus system is the relief-valve question; Navi Mumbai gives the first observed read.</p>
-        <img class="chart-img" src="charts/noida/noida_relief_valve.png" alt="noida relief valve" loading="lazy">
+        <p class="standfirst">Track Navi Mumbai’s share of passenger traffic across both Mumbai airports.</p>
+        <a href="charts/noida/noida_nmia_tracker.png"><img class="chart-img" src="charts/noida/noida_nmia_tracker.png" alt="Navi Mumbai holds 12.1% of Mumbai&#x27;s two-airport traffic in 2026-10. NMI share of combined NMI + BOM airport passenger movements, 2026-01–2026-10. Passenger counts alone cannot explain changes in Navi Mumbai’s share. Source coverage 2015-04 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_nmia_tracker.csv">Download CSV</a></details>
       </section>
       <section class="exhibit">
-        <p class="standfirst">Ramp-ups move in steps, not with time, and the steps can reverse.</p>
-        <img class="chart-img" src="charts/noida/noida_hindon_lesson.png" alt="noida hindon lesson" loading="lazy">
+        <p class="standfirst">Compare Mumbai Airport with the combined total for Mumbai and Navi Mumbai.</p>
+        <a href="charts/noida/noida_relief_valve.png"><img class="chart-img" src="charts/noida/noida_relief_valve.png" alt="Since NMI&#x27;s first published month: BOM -6.8%, the two-airport system +4.7%. Monthly airport passenger movements at Mumbai&#x27;s airports; 10-month window Jan 2026-Oct 2026 vs Jan 2025-Oct 2025. Passenger counts cannot establish switching between airports. No counterfactual is observable. Source coverage 2015-04 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_relief_valve.csv">Download CSV</a></details>
+      </section>
+      <section class="exhibit">
+        <p class="standfirst">Hindon’s monthly traffic shows how quickly an early peak can change.</p>
+        <a href="charts/noida/noida_hindon_lesson.png"><img class="chart-img" src="charts/noida/noida_hindon_lesson.png" alt="Hindon never topped 3K in a published month of its first 4 years, then reached 159K in Aug 2025, back to 32K by Oct 2026. Monthly airport passenger movements at Hindon (HDO), Delhi&#x27;s second airport, since first DGCA observation · 38 of 48 months in the quiet window have published rows. Gaps mark missing months. Passenger counts cannot establish why traffic changed. Source coverage 2015-04 to 2026-10." loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="charts/noida/tables/noida_hindon_lesson.csv">Download CSV</a></details>
       </section>
       <h2 class="section-rule"><span>Claims tested against the data</span></h2>
       <section class="exhibit">
         <p class="standfirst">Common counter-narratives, checked against the same tables as the exhibits.
         Verdict wording derives from the computed numbers on every refresh.</p>
         <ul class="register">
-      <li><strong>&ldquo;A second airport mostly cannibalizes the incumbent.&rdquo;</strong> Partly supported so far (8 published months): BOM moved -5.9% and the two-airport system +5.6% against the same months a year earlier; BOM's shortfall equals 51% of NMIA's volume.</li>
-      <li><strong>&ldquo;Hindon proves the Delhi region cannot fill a second airport.&rdquo;</strong> Rejected: Hindon never topped 3K in a published month for 4 years (38 of 48 months published), then reached 159K in Aug 2025; by Aug 2026 it was back to 30K.</li>
-      <li><strong>&ldquo;Growth is re-concentrating into the metros.&rdquo;</strong> Rejected: the non-metro share of national throughput rose from 35% in 2016 to 43% in 2025.</li>
-      <li><strong>&ldquo;Airlines have stopped adding domestic capacity.&rdquo;</strong> Rejected: seat-km capacity grew +1.7% in the latest 12 months, while passenger-km demand grew +0.6%.</li>
-      <li><strong>&ldquo;The domestic market is fragmenting across many carriers.&rdquo;</strong> Rejected: the two leading groups' combined share of passengers carried rose from 56% in 2015 to 91% in 2025.</li>
-      <li><strong>&ldquo;Noida opens into empty white space no airline serves.&rdquo;</strong> Largely rejected: only 9 of 89 domestic airports above 100K annual route passenger movements have no observed DEL route (Sep 2025-Aug 2026), led by TCR (Thoothukudi (Tuticorin)) at 261K.</li>
+      <li><strong>&ldquo;Growth is re-concentrating into the metros.&rdquo;</strong> Rejected: the non-metro share of national throughput rose from 37% in 2017 to 43% in 2025.</li>
+      <li><strong>&ldquo;Airlines have stopped adding domestic capacity.&rdquo;</strong> Borderline: seat-km capacity grew +0.4% over 2025-11–2026-10 against 2024-11–2025-10, while passenger-km demand fell 0.5%.</li>
+      <li><strong>&ldquo;The domestic market is fragmenting across many carriers.&rdquo;</strong> Rejected: the two leading groups&#x27; combined share of passengers carried rose from 56% in 2015 to 91% in 2025.</li>
+      <li><strong>&ldquo;Noida opens into empty white space no airline serves.&rdquo;</strong> Largely rejected: only 9 of 91 domestic airports above 100K annual route passenger movements have no observed DEL route (Nov 2025-Oct 2026), led by TCR (Thoothukudi (Tuticorin)) at 249K.</li>
         </ul>
       </section>
-      <h2 class="section-rule"><span>What this data cannot tell you</span></h2>
+      <h2 class="section-rule"><span>Not testable from published tables</span></h2>
+      <section class="exhibit">
+        <ul class="register">
+      <li><strong>&ldquo;A second airport mostly cannibalizes the incumbent.&rdquo;</strong> Airport counts cannot reveal switching or how Mumbai would have grown without Navi Mumbai. Measured, 2026-01–2026-10 against 2025-01–2025-10 (10 published months). BOM −6.8%, BOM and NMI together +4.7%.</li>
+      <li><strong>&ldquo;Hindon proves the Delhi region cannot fill a second airport.&rdquo;</strong> One airport&#x27;s traffic cannot measure the region&#x27;s demand. Hindon stayed at or below 3K per published month for 4 years (38 of 48 months observed). Peak 159K in Aug 2025. Latest 32K in Oct 2026.</li>
+        </ul>
+      </section>
+      <h2 class="section-rule"><span>What the published tables do not show</span></h2>
       <section class="exhibit">
         <p class="standfirst">Limits of the source data. None of the following is observable in DGCA's
         published tables.</p>
         <ul class="register">
-      <li><strong>Noida itself.</strong> DGCA has published 3 DXN months so far (from Jun 2026, shown on the ramp benchmark); an opening month is a partial observation, and nothing here is steady-state NIA performance.</li>
-      <li><strong>Airline commitments.</strong> DGCA reports flown traffic, not schedules, fleet plans, or
-      base decisions; the single biggest ramp-up driver is invisible here until it flies.</li>
-      <li><strong>True origin&ndash;destination demand.</strong> Airport rows are endpoint throughput and route rows
-      are segments; connecting itineraries cannot be separated from local demand.</li>
-      <li><strong>Fares and yields.</strong> No public Indian fare series is published at a granularity that
-      joins to these tables.</li>
-      <li><strong>Capacity ceilings.</strong> Aircraft movements, slots, and terminal limits are operator and AAI
-      data; DGCA passenger tables cannot show how full DEL's runways are.</li>
-      <li><strong>Surface catchment.</strong> Who drives to which airport is not aviation data; UP airport traffic
-      shows regional demand, not DXN's future share of it.</li>
-      <li><strong>Cargo by airport.</strong> DGCA carrier freight is airline-level; airport-wise cargo volumes are
-      published by AAI, not here.</li>
+      <li><strong>Noida itself.</strong> DGCA has published 5 DXN months so far (from Jun 2026, shown on the ramp benchmark); an opening month is a partial observation, and nothing here is steady-state NIA performance.</li>
+      <li><strong>Airline commitments.</strong> These counts cover flown traffic. They exclude future schedules, fleet plans and base decisions.</li>
+      <li><strong>Local demand.</strong> A connecting itinerary contributes several segments. The tables cannot separate local and connecting passengers.</li>
+      <li><strong>Fares and yields.</strong> Revenue and ticket prices are absent.</li>
+      <li><strong>Capacity ceilings.</strong> Passenger counts cannot establish runway utilization, slot availability or terminal limits.</li>
+      <li><strong>Catchment.</strong> Passenger origins on the ground and airport switching are unknown.</li>
+      <li><strong>Cargo by airport.</strong> The published carrier table reports freight by airline.</li>
         </ul>
       </section>
+  </main>
     <footer>
-      <p>Data: DGCA public aviation statistics (as of 2026-10-12). Charts regenerate from the published CSV tables in
+      <p>Data: DGCA public aviation statistics (as of 2026-12-16). Charts regenerate from the published CSV tables in
       <a href="https://github.com/mkubicek/india-aviation-stats">india-aviation-stats</a>;
       pending exhibits render in place automatically once their inputs qualify.
       See the <a href="https://github.com/mkubicek/india-aviation-stats/blob/main/docs/noida-theses.md">thesis register</a>,
       <a href="https://github.com/mkubicek/india-aviation-stats/blob/main/METHODOLOGY.md">methodology</a>, and
       <a href="https://github.com/mkubicek/india-aviation-stats/blob/main/docs/data-dictionary.md">data dictionary</a>.</p>
     </footer>
-  </div>
 </body>
 </html>

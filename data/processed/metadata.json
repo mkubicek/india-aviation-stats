@@ -1,74 +1,203 @@
 {
-  "data_date": "2026-10-12",
-  "processed_date": "2026-10-12",
+  "data_date": "2026-12-16",
+  "schema_version": "2.0",
+  "release": {
+    "mappings_sha256": "01aaab018d0ded31d6bb8f1eb3a8e6bd46b8aee9dce3b6cd19a256ec76face4a",
+    "sources_manifest_sha256": "b59a728b8c839966cb2233d03f755071e071eaa96b33d455cefbcd0f47277ffa",
+    "normalized_sha256": {
+      "control_totals.csv": "aec85d95c5b0d8ce61e35321173c8b5d3cf095a3d262a4b5ae10a68fc318bc36",
+      "domestic/carrier.csv": "f8116cc531387c0e3c166dfe05749eab9886721ff76191a471ca60ded13c668d",
+      "domestic/city.csv": "c41eaeb2d6e08df2b21446ef20f60ce5c84364c3b1d4db5f7b9bafde19b47e5e",
+      "domestic/source_notes.csv": "2ba30b78bea095b7226575b798a9df8cab28990444da682dc84a3ac67769d6df",
+      "international/carrier.csv": "d5a1ae6230c631237e6cbd15714716134faf04369de16c71684157d75b9b4738",
+      "international/carrier_quarterly.csv": "922f42e6c46404ed0602e2da2b83661bbcf56eb35d6e57b6c8e19edd02affd9f",
+      "international/city.csv": "d585302f3b90497a6bdc80c4f345b7462390ec13f083aa61fa326be136204613",
+      "international/country.csv": "cf1a7af29bf7237b89b29c75c0e1ff76a508c77335eadebb8bae2c44ab66b731",
+      "sources.json": "4cd9b8463e4a498c6ecece046bee0674dfad5a0e1946cad26e626802fc1b6765"
+    },
+    "code_sha256": "767853b286c7cb446a5a4a2ad021d80e07246c4e6575263a6fce5eaf1fb5fe38",
+    "id": "13c376fa9fe62c1d",
+    "code_commit": "93e2bb01dfd9575ebfc1145bffbd93b2ed20847b"
+  },
+  "stale_sources": {},
+  "processed_date": "2026-12-16",
   "tables": {
     "domestic_route_monthly": {
-      "schema_version": "1.0",
-      "rows": 136232,
+      "schema_version": "2.0",
+      "rows": 140080,
       "columns": [
         "year",
         "month",
         "origin",
+        "origin_id",
+        "origin_iata",
         "destination",
+        "destination_id",
+        "destination_iata",
         "passengers"
       ]
     },
     "airport_monthly": {
-      "schema_version": "2.0",
-      "rows": 13599,
+      "schema_version": "3.0",
+      "rows": 13969,
       "columns": [
         "year",
         "month",
         "airport",
+        "airport_id",
+        "iata",
         "passengers",
         "departures",
         "arrivals"
       ]
     },
     "airport_international_quarterly": {
-      "schema_version": "1.0",
-      "rows": 1248,
+      "schema_version": "2.0",
+      "rows": 1294,
       "columns": [
         "year",
         "quarter",
         "airport",
+        "airport_id",
+        "iata",
         "passengers",
         "departures",
-        "arrivals"
+        "arrivals",
+        "gateway_type"
       ]
     },
     "airport_yearly": {
-      "schema_version": "2.0",
-      "rows": 1388,
+      "schema_version": "3.0",
+      "rows": 1393,
       "columns": [
         "year",
         "airport",
+        "airport_id",
+        "iata",
         "category",
         "passengers"
       ]
     },
-    "carrier_monthly": {
+    "airport_coverage": {
       "schema_version": "1.0",
-      "rows": 3464,
+      "rows": 1671,
+      "columns": [
+        "airport",
+        "airport_id",
+        "iata",
+        "cadence",
+        "year",
+        "periods_expected",
+        "periods_observed",
+        "periods_zero",
+        "first_observed",
+        "last_observed",
+        "missing"
+      ]
+    },
+    "airports": {
+      "schema_version": "1.0",
+      "rows": 147,
+      "columns": [
+        "airport_id",
+        "airport",
+        "iata",
+        "icao",
+        "name",
+        "city",
+        "state",
+        "lat",
+        "lon",
+        "iata_valid_from",
+        "iata_valid_to",
+        "first_month",
+        "last_month"
+      ]
+    },
+    "carrier_monthly": {
+      "schema_version": "2.0",
+      "rows": 3778,
       "columns": [
         "airline",
         "service_type",
         "year",
         "month",
-        "aircraft_km",
+        "aircraft_km_thousands",
         "passengers",
-        "passenger_km",
-        "seat_km",
+        "passenger_km_thousands",
+        "seat_km_thousands",
         "freight_tonnes",
         "mail_tonnes",
-        "total_tonne_km",
-        "available_tonne_km",
+        "total_tonne_km_thousands",
+        "available_tonne_km_thousands",
         "passenger_load_factor",
         "weight_load_factor"
+      ]
+    },
+    "domestic_national_monthly": {
+      "schema_version": "1.0",
+      "rows": 285,
+      "columns": [
+        "year",
+        "month",
+        "service_type",
+        "passengers",
+        "source"
+      ]
+    },
+    "reporting_status": {
+      "schema_version": "1.0",
+      "rows": 566,
+      "columns": [
+        "period",
+        "dataset",
+        "status",
+        "reason",
+        "evidence"
       ]
     }
   },
   "schema_changelog": [
+    {
+      "version": "3.0",
+      "tables": [
+        "airport_monthly",
+        "airport_yearly"
+      ],
+      "change": "Stable IDs and period-valid IATA columns."
+    },
+    {
+      "version": "2.0",
+      "tables": [
+        "domestic_route_monthly",
+        "airport_international_quarterly"
+      ],
+      "change": "IDs and IATA at each endpoint. International gateway_type distinguishes combined systems."
+    },
+    {
+      "version": "2.0",
+      "tables": [
+        "carrier_monthly"
+      ],
+      "change": "Unit labels corrected, values unchanged.",
+      "renames": {
+        "aircraft_km": "aircraft_km_thousands",
+        "passenger_km": "passenger_km_thousands",
+        "seat_km": "seat_km_thousands",
+        "total_tonne_km": "total_tonne_km_thousands",
+        "available_tonne_km": "available_tonne_km_thousands"
+      }
+    },
+    {
+      "version": "1.0",
+      "tables": [
+        "airports",
+        "airport_coverage",
+        "reporting_status",
+        "domestic_national_monthly"
+      ],
+      "change": "Reference, coverage, reporting status and DGCA totaldom."
+    },
     {
       "version": "2.0",
       "tables": [

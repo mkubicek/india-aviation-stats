@@ -2,12 +2,18 @@
   "chart_script": "scripts/chart.py",
   "charts": {
     "airport_seasonality_fingerprint": {
+      "alt": "Dec is the busiest month across 60 major airports (+14.3% vs average). 60 of 82 eligible airports \u00b7 complete airport-years 2017\u20132025 excluding 2020 and 2021 \u00b7 airport-throughput index \u00b7 100 = average \u00b7 red above, blue below. Averaged over each airport's complete calendar years; a new airport's index reflects fewer years. Source coverage 2015-04 to 2026-10.",
       "file": "charts/airport_seasonality_fingerprint.png",
       "inputs": [
-        "airport_monthly"
+        "airport_monthly",
+        "reporting_status"
       ],
       "metric_semantics": "domestic_airport_throughput_index",
       "params": {
+        "excluded_years": [
+          2020,
+          2021
+        ],
         "max_airports": 60,
         "min_complete_years": 3,
         "min_latest_t12": 100000,
@@ -16,12 +22,15 @@
         "vmin": 60
       },
       "primary_source_table": "airport_monthly",
-      "sha256": "9a7ee04b9a8e79fef1a74ea0b8718a7d2b0067728dc99889ff407462856bd034"
+      "sha256": "18a55ec5ecd18480c85d84108557ab39b924f0bbc7079c78636477822a2577a9",
+      "table": "charts/tables/airport_seasonality_fingerprint.csv"
     },
     "domestic_market_share_gainers": {
+      "alt": "NMI (Navi Mumbai) gained the most domestic share (+1.11 pp). Top 10 gainers & 10 decliners of 139 airports \u00b7 Share of domestic airport throughput \u00b7 Nov 2025\u2013Oct 2026 vs Nov 2024\u2013Oct 2025. Share of combined throughput across all active domestic airports; a share loss can coincide with growing absolute traffic. Source coverage 2015-04 to 2026-10.",
       "file": "charts/domestic_market_share_gainers.png",
       "inputs": [
-        "airport_monthly"
+        "airport_monthly",
+        "reporting_status"
       ],
       "metric_semantics": "domestic_airport_throughput_share",
       "params": {
@@ -30,21 +39,26 @@
         "window_months": 12
       },
       "primary_source_table": "airport_monthly",
-      "sha256": "77450c8da0293eb943e064d7a9482e18bb6dda73495c3d5e8b4d63810a0de5b4"
+      "sha256": "a63f10251962eb64152a3716b7209042d0a068322c8532f3723b41c68e09645d",
+      "table": "charts/tables/domestic_market_share_gainers.csv"
     },
     "india_domestic_demand_pulse": {
+      "alt": "India domestic demand: 165.1M passengers carried in 12 months (\u22121.0% year-on-year). Scheduled domestic passengers carried, trailing 12-month total \u00b7 2025-11\u20132026-10 versus 2024-11\u20132025-10 \u00b7 incomplete 2026-11 excluded. Monthly passengers carried is reported in the KPI panel; the plotted line is the trailing 12-month total. Source coverage 2015-01 to 2026-10.",
       "file": "charts/india_domestic_demand_pulse.png",
       "inputs": [
-        "carrier_monthly"
+        "domestic_national_monthly",
+        "reporting_status"
       ],
       "metric_semantics": "scheduled_domestic_passengers_carried",
       "params": {
         "moving_average_months": 12
       },
-      "primary_source_table": "carrier_monthly",
-      "sha256": "126d6b7423c3ad73f34743e22ca5f561bf96abab30bd2ff2c066d94d74aa2030"
+      "primary_source_table": "domestic_national_monthly",
+      "sha256": "847d7704e7cfb78d6656a71d9b337bea4877df710b9a557fbf425d27edf82a18",
+      "table": "charts/tables/india_domestic_demand_pulse.csv"
     },
     "international_gateway_share_gainers": {
+      "alt": "BLR (Bengaluru) gained the most international share (+1.14 pp). Top 8 gainers & 8 decliners of 31 gateways \u00b7 Indian airport gateway throughput \u00b7 2025Q4\u20132026Q3 vs 2024Q4\u20132025Q3. Share of combined throughput across Indian international gateways; a share loss can coincide with growing absolute traffic. Source coverage 2015Q1 to 2026Q3.",
       "file": "charts/international_gateway_share_gainers.png",
       "inputs": [
         "airport_international_quarterly"
@@ -56,12 +70,15 @@
         "window_quarters": 4
       },
       "primary_source_table": "airport_international_quarterly",
-      "sha256": "730f857b001d36701e2b54b11b9360d0910cab6a0fc5167f1cd322cd1b471dea"
+      "sha256": "dfcf62c14075f130465288594bab19df216fb1ded1133782193132303ad38537",
+      "table": "charts/tables/international_gateway_share_gainers.csv"
     },
     "newcomer_airport_rampup_24m": {
+      "alt": "Newcomer ramp-ups: GOX (Goa) reached 8.2M passengers in its first 24 months. Monthly domestic airport passenger movements during each airport's first 24 months \u00b7 24 airports, 12 labelled. First observed month may be partial (opening mid-month); airports opened before the dataset start are excluded as left-censored. Source coverage 2015-04 to 2026-10.",
       "file": "charts/newcomer_airport_rampup_24m.png",
       "inputs": [
-        "airport_monthly"
+        "airport_monthly",
+        "reporting_status"
       ],
       "metric_semantics": "domestic_airport_throughput_arrivals_plus_departures",
       "params": {
@@ -73,12 +90,15 @@
         "ramp_months": 24
       },
       "primary_source_table": "airport_monthly",
-      "sha256": "8ee263f0dde6e17a10a2868b8ceb7d0d6f424aa00b47dd6180980705c774e9a1"
+      "sha256": "f6a3d1e5f6656e192acc42f2b1fb2edc79e70610eed20efb36a3e4847d20453e",
+      "table": "charts/tables/newcomer_airport_rampup_24m.csv"
     },
     "top_airport_traffic_trends": {
+      "alt": "DEL (Delhi) leads India's airports at 57.4M passengers a year. Trailing 12-month domestic airport passenger movements (arrivals + departures) \u00b7 10 of 120 active \u00b7 top 10 in 2025-11\u20132026-10 or 2024-11\u20132025-10. Each journey counts at both airports. Gaps indicate a missing or incomplete month in the 12-month window. Source coverage 2015-04 to 2026-10.",
       "file": "charts/top_airport_traffic_trends.png",
       "inputs": [
-        "airport_monthly"
+        "airport_monthly",
+        "reporting_status"
       ],
       "metric_semantics": "domestic_airport_throughput_arrivals_plus_departures",
       "params": {
@@ -88,29 +108,36 @@
         "trailing_window_months": 12
       },
       "primary_source_table": "airport_monthly",
-      "sha256": "284542c784b8e9619f35773e9fcd91435d473bd47382d07746569b9b4b3f4e78"
+      "sha256": "1245b21f3b628d489010efa01e2ff94bb1d331d10cbce487fb18aed8a0aaaab9",
+      "table": "charts/tables/top_airport_traffic_trends.csv"
     }
   },
   "datasets": {
     "airport_international_quarterly": {
-      "coverage": "2015Q1..2026Q2",
+      "coverage": "2015Q1..2026Q3",
       "path": "data/processed/airport_international_quarterly.csv",
-      "rows": 1248,
-      "sha256": "8f27dca8d4ead4e2aa52a5d6103a02d80d57b72a615327a324008f025794fae7"
+      "rows": 1294,
+      "sha256": "d33843429f9f00e0600ccac40f2abec209e6577d721e6caca2d0589823e7f3d2"
     },
     "airport_monthly": {
-      "coverage": "2015-04..2026-08",
+      "coverage": "2015-04..2026-10",
       "path": "data/processed/airport_monthly.csv",
-      "rows": 13599,
-      "sha256": "ecc5a9862ced44d3d9acf224559e135cfabc3ce2910c6a132e76b63e37bb1122"
+      "rows": 13969,
+      "sha256": "3467e7cde84705e91d139edfe6850eaa01d00489dcc5fa6897d515b8501118eb"
     },
-    "carrier_monthly": {
-      "coverage": "2015-01..2026-08",
-      "path": "data/processed/carrier_monthly.csv",
-      "rows": 3464,
-      "sha256": "329bf30c8bd461bc4536529e1262c2bd1b6795d6225a091bb05e0e226428491b"
+    "domestic_national_monthly": {
+      "coverage": "2015-01..2026-10",
+      "path": "data/processed/domestic_national_monthly.csv",
+      "rows": 285,
+      "sha256": "c368b2e3a842b1baf3d0bae92d4ed9500e0a8111445593b69e2d08f4219c4436"
+    },
+    "reporting_status": {
+      "coverage": "2015-01..2026-10",
+      "path": "data/processed/reporting_status.csv",
+      "rows": 566,
+      "sha256": "ffa609d838e8db3936e19e49f331267b0daca456bf2a5cb24bff2e77b5a9231e"
     }
   },
-  "input_fingerprint": "sha256:5ab06dfdeeabf312130652b1b48a1110751ab5d66353148a0fcc02b05e6ff22e",
-  "manifest_version": 1
+  "input_fingerprint": "sha256:9859f1230406d0f0b6cde6c0cf2cea6547b91af962a7681d4e275adcd82f721c",
+  "manifest_version": 2
 }

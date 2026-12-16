@@ -1,2 +1,10 @@
+controls.intl4: Unavailable for 2026Q1
+controls.airline_quarter: Unavailable for 2025Q1
+controls.gateway_table1: Unavailable for 2025Q1
+identity.codes: No verified single IATA for MDA, NNS, name:uttarlai
+status.2016-10: 2016-10 Air India Express has not submitted monthly statistics for the month of Oct 2016, figures of Sep 2016 has been repeated for the month of Oct 2016. (DOM CITYPAIR DATA, OCT 2016.xlsx!A323)
+status.2026-11: 2026-11 SpiceJet has not submitted the required data due to internal issues. (DOM CITYPAIR DATA, NOVEMBER  2026.xlsx!A626)
+status.2026-11: 2026-11 SpiceJet has not submitted the required data due to internal issues. (spicejet26.xlsx!A77)
+status.2017-01: 2017-01, 2017-02, 2017-03, 2017-04, 2017-05, 2017-06, 2017-07, 2017-08, 2017-09, 2017-10, 2017-11, 2017-12 Unreconciled airline breakdown (DGCA totaldom)
 carrier.load_factor.weight_load_factor: 2 row(s) with weight_load_factor outside 0-100
 routes.source_duplicates: 62 duplicate city-pair row(s) across 2 month(s) (2015-09, 2025-12); clean.py sums them as partial figures

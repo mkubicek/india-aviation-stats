@@ -1,168 +1,213 @@
 {
-  "generated": "2026-10-12",
+  "manifest_version": 2,
+  "generated": "2026-12-16",
   "charts": {
     "noida_growth_pause": {
+      "alt": "India's domestic market fell 1.0% in the latest 12 months, against a 5.6%-a-year 10-year trend. Scheduled domestic passengers carried, trailing 12-month total, counted once per journey \u00b7 2025-11\u20132026-10 vs 2024-11\u20132025-10 \u00b7 10-year compound growth. The data cannot distinguish a cyclical pause from a structural slowdown; early Noida traffic reads against this baseline. Source coverage 2015-01 to 2026-10.",
+      "table": "charts/noida/tables/noida_growth_pause.csv",
       "file": "charts/noida/noida_growth_pause.png",
-      "sha256": "d39cc9d3c18635149b40b8cbc41310cc0365e50782a13952f0522561c4ca38a1",
+      "sha256": "8853352d00bee1330fbd843e1a0ffe4c1cf2a55d894e314960454fe1be595548",
       "inputs": [
-        "data/processed/carrier_monthly.csv"
+        "data/processed/domestic_national_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:d11a897e8ad6444c61748cb16876d0254bd0d468ca570be198c12965b8ab970b",
-      "coverage": "2015-01..2026-08",
-      "primary_source_table": "carrier_monthly",
+      "input_fingerprint": "sha256:f5afe7e6bd05f7ce97deef99e716740d4984b73cd1cef10a3a1e7a4fdf4d3e00",
+      "coverage": "2015-01..2026-10",
+      "primary_source_table": "domestic_national_monthly",
       "metric_semantics": "scheduled_domestic_passengers_carried"
     },
     "noida_supply_demand": {
+      "alt": "Domestic seat-km capacity moved +15% in three years; passenger-km demand +12%. Scheduled domestic trailing-12-month totals, indexed to 100 in Oct 2023, through Oct 2026; both series are distance-weighted. Both series weight by distance; passenger journeys moved +10% on the same window. The data cannot show whether capacity followed demand or constrained it. Source coverage 2015-01 to 2026-10.",
+      "table": "charts/noida/tables/noida_supply_demand.csv",
       "file": "charts/noida/noida_supply_demand.png",
-      "sha256": "c3bf844b6063e7d8de6b4be12c1eb8b2cff7f2f9097394654f76cf7d7fdfab12",
+      "sha256": "45f831165c685f9033c56bb1f42704dcac6681d8b9700a9aa39d3cdb85faed73",
       "inputs": [
-        "data/processed/carrier_monthly.csv"
+        "data/processed/carrier_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:d11a897e8ad6444c61748cb16876d0254bd0d468ca570be198c12965b8ab970b",
-      "coverage": "2015-01..2026-08",
+      "input_fingerprint": "sha256:5a3f8a58f627f47ccd418f524a9fb288660089b533019194f5193cab148e9a97",
+      "coverage": "2015-01..2026-10",
       "primary_source_table": "carrier_monthly",
       "metric_semantics": "scheduled_domestic_seat_km_vs_passenger_km"
     },
     "noida_airline_groups": {
+      "alt": "IndiGo and the Air India group carried 91% of domestic passengers in 2025 (was 56% in 2015). Share of scheduled domestic passengers carried, complete calendar years \u00b7 groups consolidated retrospectively as constituted today \u00b7 omitted as incomplete: 2017. Air India group = Air India, Air India Express, AIX Connect, AirAsia India, Vistara, today's membership applied across the full window; DGCA does not publish airline traffic per airport. Source coverage 2015-01 to 2026-10.",
+      "table": "charts/noida/tables/noida_airline_groups.csv",
       "file": "charts/noida/noida_airline_groups.png",
-      "sha256": "924e31d1beb4eb422038b8459e7aafb18d77cc08536512c44a80b540f6ffcb8f",
+      "sha256": "bfe12e6d644f2f0317f20dac280b39c909df4d9452b065131dbbfa82ee380ef7",
       "inputs": [
-        "data/processed/carrier_monthly.csv"
+        "data/processed/carrier_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:d11a897e8ad6444c61748cb16876d0254bd0d468ca570be198c12965b8ab970b",
-      "coverage": "2015-01..2026-08",
+      "input_fingerprint": "sha256:5a3f8a58f627f47ccd418f524a9fb288660089b533019194f5193cab148e9a97",
+      "coverage": "2015-01..2026-10",
       "primary_source_table": "carrier_monthly",
       "metric_semantics": "scheduled_domestic_passengers_carried_share"
     },
     "noida_small_city_share": {
+      "alt": "Non-metro airports handle 43% of national throughput; 17 pp of it beyond the Tier-1 cities. Share of national airport throughput outside the 6 metro airports, complete years, split by this project's own tier bands (mappings.yaml; not a DGCA or AAI classification). Throughput counts each passenger at both endpoint airports; the tier bands are project-defined presentation, not an official classification. Source coverage 2015-04 to 2026-10.",
+      "table": "charts/noida/tables/noida_small_city_share.csv",
       "file": "charts/noida/noida_small_city_share.png",
-      "sha256": "d63d11f1284cc6e921621f97878c11aa34450aff295ae4ee2f807a8c90285558",
+      "sha256": "a468976ffc42e908c5de6b9722d012ad5c61be1096947943c1c3e43e9e5b180f",
       "inputs": [
-        "data/processed/airport_monthly.csv"
+        "data/processed/airport_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:97dfa598ff5562060161158e83a792a75d2ecae7ad56f665265c15da32095faa",
-      "coverage": "2015-04..2026-08",
+      "input_fingerprint": "sha256:d740ed8a7ab2faa21d1eb5a34f947bbcbf663c6b34ef99f2f4f8f59d644f0091",
+      "coverage": "2015-04..2026-10",
       "primary_source_table": "airport_monthly",
       "metric_semantics": "domestic_airport_throughput_share"
     },
     "noida_ncr_vs_mmr": {
+      "alt": "Delhi-region airports handled 56M passenger movements in 2025; Mumbai-region 38M. Annual domestic airport throughput \u00b7 DEL+HDO vs BOM \u00b7 complete calendar years 2017\u20132025. Airport throughput (arrivals + departures), not unique passengers. A complete year is national; an individual airport may have fewer published rows in it. Source coverage 2015-04 to 2026-10.",
+      "table": "charts/noida/tables/noida_ncr_vs_mmr.csv",
       "file": "charts/noida/noida_ncr_vs_mmr.png",
-      "sha256": "3a910aa8e0fa4dad2838ea42002595a61bbae79b1fbd79f903f8c91612ff98c6",
+      "sha256": "5dd9436a7c145338d3a1839783e733e5249dfd7990a84f6001feb2533d149fff",
       "inputs": [
-        "data/processed/airport_monthly.csv"
+        "data/processed/airport_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:97dfa598ff5562060161158e83a792a75d2ecae7ad56f665265c15da32095faa",
-      "coverage": "2015-04..2026-08",
+      "input_fingerprint": "sha256:d740ed8a7ab2faa21d1eb5a34f947bbcbf663c6b34ef99f2f4f8f59d644f0091",
+      "coverage": "2015-04..2026-10",
       "primary_source_table": "airport_monthly",
       "metric_semantics": "domestic_airport_throughput_arrivals_plus_departures"
     },
     "noida_del_vs_rest": {
+      "alt": "DEL grew +7.2% in three years; the rest of India's airports grew +10.8%. Trailing-12-month domestic airport passenger movements, indexed to 100 in Oct 2023, through Oct 2026; DEL vs all other airports combined (107 with traffic at the base, 119 at the latest). Throughput, not capacity: the data cannot attribute DEL's pace to demand or to slot and terminal limits. 10 airports entered service inside the window and contribute 5.7M of the rest-of-India growth. Source coverage 2015-04 to 2026-10.",
+      "table": "charts/noida/tables/noida_del_vs_rest.csv",
       "file": "charts/noida/noida_del_vs_rest.png",
-      "sha256": "e4c861cbed9a81fcab7475961df595290269460ab0b57fd3183360d89fd7fd7b",
+      "sha256": "04b01dfd9301f2f89b321bb20d7cfea3b11554038f38188c895cb66cbbf95a42",
       "inputs": [
-        "data/processed/airport_monthly.csv"
+        "data/processed/airport_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:97dfa598ff5562060161158e83a792a75d2ecae7ad56f665265c15da32095faa",
-      "coverage": "2015-04..2026-08",
+      "input_fingerprint": "sha256:d740ed8a7ab2faa21d1eb5a34f947bbcbf663c6b34ef99f2f4f8f59d644f0091",
+      "coverage": "2015-04..2026-10",
       "primary_source_table": "airport_monthly",
       "metric_semantics": "domestic_airport_throughput_index"
     },
     "noida_del_international": {
+      "alt": "DEL is India's largest international gateway: 28% of Indian gateway throughput. DEL share of international passenger throughput across Indian gateway airports, trailing 4 published quarters. Endpoint traffic at Indian gateways only; DGCA does not publish which foreign routes carry it. Source coverage 2015Q1 to 2026Q3.",
+      "table": "charts/noida/tables/noida_del_international.csv",
       "file": "charts/noida/noida_del_international.png",
-      "sha256": "a1ca6c9725beb70087a2fb93eae6db0b6eb403327aa3fa80a8d4546b909b92a0",
+      "sha256": "dcee16ef4f89ca3005533a54874b54e5d6615d44f46cc9b58439c2228600f738",
       "inputs": [
         "data/processed/airport_international_quarterly.csv"
       ],
-      "input_fingerprint": "sha256:22487136d299e6decf563dc862d2acecb03d532f4745edcff279bfd173ff1cf1",
-      "coverage": "2015Q1..2026Q2",
+      "input_fingerprint": "sha256:243be08341c89923fc6969e1150bf9c6f94ff4577cef5a9c16f01f7442b28696",
+      "coverage": "2015Q1..2026Q3",
       "primary_source_table": "airport_international_quarterly",
       "metric_semantics": "indian_international_gateway_throughput_share"
     },
     "noida_del_seasonality": {
+      "alt": "Delhi's throughput peaks in Dec (+6.5% vs its average month) and troughs in Feb (-4.9%). Median monthly index of DEL domestic throughput across 7 complete years (2017\u20132025, excluding 2020, 2021) \u00b7 100 = that year's average month \u00b7 Dec was the peak month in 4 of 7 years \u00b7 red above average, blue below. Including 2020-2021 the Dec median reads +7.4% and Feb -3.2%. The incumbent's seasonality is NCR context, not a DXN forecast. Source coverage 2015-04 to 2026-10.",
+      "table": "charts/noida/tables/noida_del_seasonality.csv",
       "file": "charts/noida/noida_del_seasonality.png",
-      "sha256": "36c4a9bc0bf11a79da5711928b7ef706c0134055157e4ffd418b6b044d8f2ceb",
+      "sha256": "ae8c760bb85843b4cbc409ee5fb17d31ab1a1080ba0f8243cc2582dfcc0cbe61",
       "inputs": [
-        "data/processed/airport_monthly.csv"
+        "data/processed/airport_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:97dfa598ff5562060161158e83a792a75d2ecae7ad56f665265c15da32095faa",
-      "coverage": "2015-04..2026-08",
+      "input_fingerprint": "sha256:d740ed8a7ab2faa21d1eb5a34f947bbcbf663c6b34ef99f2f4f8f59d644f0091",
+      "coverage": "2015-04..2026-10",
       "primary_source_table": "airport_monthly",
       "metric_semantics": "domestic_airport_throughput_index"
     },
     "noida_up_catchment": {
+      "alt": "UP's airports beyond the NCR handle 12.0M passenger movements a year. Trailing-12-month passenger movements, UP airports outside the NCR set (DEL, HDO, DXN excluded) \u00b7 total = 9 airports with windows ending Oct 2026 \u00b7 3-year growth omitted: the airport set changed inside the window. Proximity does not establish catchment overlap with DXN; one unpublished month voids the twelve windows spanning it; the growth label marks the largest absolute gain. Source coverage 2015-04 to 2026-10.",
+      "table": "charts/noida/tables/noida_up_catchment.csv",
       "file": "charts/noida/noida_up_catchment.png",
-      "sha256": "db7cae6b1d554025c1ddbbab3096e7f7fedc149ff658ee5dd883ad078da4d460",
+      "sha256": "dcb0075b33171d07f57910b23e5db38859db2cafa422b42d2b1b571e33a380d0",
       "inputs": [
-        "data/processed/airport_monthly.csv"
+        "data/processed/airport_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:97dfa598ff5562060161158e83a792a75d2ecae7ad56f665265c15da32095faa",
-      "coverage": "2015-04..2026-08",
+      "input_fingerprint": "sha256:d740ed8a7ab2faa21d1eb5a34f947bbcbf663c6b34ef99f2f4f8f59d644f0091",
+      "coverage": "2015-04..2026-10",
       "primary_source_table": "airport_monthly",
       "metric_semantics": "domestic_airport_throughput_arrivals_plus_departures"
     },
     "noida_ramp_benchmark": {
+      "alt": "Newcomer ramp-ups: NMI at 393K by month 10; GOX at 367K by month 24; DXN at 75K by month 5; HDO under 3K throughout. Monthly airport passenger movements in each airport's first 24 calendar months \u00b7 windows: GOX 2023-01\u20132024-12, NMI 2026-01\u20132026-10, HDO 2019-10\u20132021-09, DXN 2026-06\u20132026-10. A first observed month may be partial (mid-month opening); months with no published DGCA row appear as line gaps. Analogues differ in catchment, era, and operating model; they bound plausibility, they do not predict. Source coverage 2015-04 to 2026-10.",
+      "table": "charts/noida/tables/noida_ramp_benchmark.csv",
       "file": "charts/noida/noida_ramp_benchmark.png",
-      "sha256": "78a72d98be649bf0f225684d6d1d9a5acf264c5069ea3bdc810b7117fadf27ea",
+      "sha256": "80c330cd29821189699d36de15da011e618e25f79f22ea8464eb56b713770488",
       "inputs": [
-        "data/processed/airport_monthly.csv"
+        "data/processed/airport_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:97dfa598ff5562060161158e83a792a75d2ecae7ad56f665265c15da32095faa",
-      "coverage": "2015-04..2026-08",
+      "input_fingerprint": "sha256:d740ed8a7ab2faa21d1eb5a34f947bbcbf663c6b34ef99f2f4f8f59d644f0091",
+      "coverage": "2015-04..2026-10",
       "primary_source_table": "airport_monthly",
       "metric_semantics": "domestic_airport_throughput_arrivals_plus_departures"
     },
     "noida_nmia_tracker": {
+      "alt": "Navi Mumbai holds 12.1% of Mumbai's two-airport traffic in 2026-10. NMI share of combined NMI + BOM airport passenger movements, 2026-01\u20132026-10. Passenger counts alone cannot explain changes in Navi Mumbai\u2019s share. Source coverage 2015-04 to 2026-10.",
+      "table": "charts/noida/tables/noida_nmia_tracker.csv",
       "file": "charts/noida/noida_nmia_tracker.png",
-      "sha256": "90074ca3d56f0f6854771d142109e9dcdbd14c126864bf683d6d9d81fb55657f",
+      "sha256": "6fd4749020e1d6c8bad066e8a3d2531aac73c28339c169b9a0b7f001862c26a5",
       "inputs": [
-        "data/processed/airport_monthly.csv"
+        "data/processed/airport_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:97dfa598ff5562060161158e83a792a75d2ecae7ad56f665265c15da32095faa",
-      "coverage": "2015-04..2026-08",
+      "input_fingerprint": "sha256:d740ed8a7ab2faa21d1eb5a34f947bbcbf663c6b34ef99f2f4f8f59d644f0091",
+      "coverage": "2015-04..2026-10",
       "primary_source_table": "airport_monthly",
       "metric_semantics": "domestic_airport_throughput_share"
     },
     "noida_relief_valve": {
+      "alt": "Since NMI's first published month: BOM -6.8%, the two-airport system +4.7%. Monthly airport passenger movements at Mumbai's airports; 10-month window Jan 2026-Oct 2026 vs Jan 2025-Oct 2025. Passenger counts cannot establish switching between airports. No counterfactual is observable. Source coverage 2015-04 to 2026-10.",
+      "table": "charts/noida/tables/noida_relief_valve.csv",
       "file": "charts/noida/noida_relief_valve.png",
-      "sha256": "6685b2f651f5398c92f86335dd7fe7b232da57c95221daccbdf329d4e8ea3579",
+      "sha256": "1e1014fef4851b400b967b288c3b67d00bee8d111c5f582fbe1369ab6b79f42a",
       "inputs": [
-        "data/processed/airport_monthly.csv"
+        "data/processed/airport_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:97dfa598ff5562060161158e83a792a75d2ecae7ad56f665265c15da32095faa",
-      "coverage": "2015-04..2026-08",
+      "input_fingerprint": "sha256:d740ed8a7ab2faa21d1eb5a34f947bbcbf663c6b34ef99f2f4f8f59d644f0091",
+      "coverage": "2015-04..2026-10",
       "primary_source_table": "airport_monthly",
       "metric_semantics": "domestic_airport_throughput_arrivals_plus_departures"
     },
     "noida_hindon_lesson": {
+      "alt": "Hindon never topped 3K in a published month of its first 4 years, then reached 159K in Aug 2025, back to 32K by Oct 2026. Monthly airport passenger movements at Hindon (HDO), Delhi's second airport, since first DGCA observation \u00b7 38 of 48 months in the quiet window have published rows. Gaps mark missing months. Passenger counts cannot establish why traffic changed. Source coverage 2015-04 to 2026-10.",
+      "table": "charts/noida/tables/noida_hindon_lesson.csv",
       "file": "charts/noida/noida_hindon_lesson.png",
-      "sha256": "b482c475542051fd08e37018380f18a76fb189b7a90a019b12552f466fc52d38",
+      "sha256": "64a20ed35742e73f80dd4616c14f77dd8a9dd6ce42ee239389ad1c9c4a8485a0",
       "inputs": [
-        "data/processed/airport_monthly.csv"
+        "data/processed/airport_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:97dfa598ff5562060161158e83a792a75d2ecae7ad56f665265c15da32095faa",
-      "coverage": "2015-04..2026-08",
+      "input_fingerprint": "sha256:d740ed8a7ab2faa21d1eb5a34f947bbcbf663c6b34ef99f2f4f8f59d644f0091",
+      "coverage": "2015-04..2026-10",
       "primary_source_table": "airport_monthly",
       "metric_semantics": "domestic_airport_throughput_arrivals_plus_departures"
     },
     "noida_beyond_trunk": {
+      "alt": "51% of domestic flying is outside the top-50 routes (was 34% in 2017). Share of domestic route passengers on city pairs outside each year's 50 busiest, complete years. A structural shift in demand geography; it does not by itself establish which off-trunk routes are viable from any airport. Source coverage 2015-04 to 2026-10.",
+      "table": "charts/noida/tables/noida_beyond_trunk.csv",
       "file": "charts/noida/noida_beyond_trunk.png",
-      "sha256": "4a2ad4184a39b1a894e788b4f5284ee3e838aa9742e2599191f9b55b9bc419f5",
+      "sha256": "f9d6eed212877a3847b48d3b4a064a744a5d8c6ef6579d3660406236015cfe33",
       "inputs": [
-        "data/processed/domestic_route_monthly.csv"
+        "data/processed/domestic_route_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:34848d5b17ecba52eea3284df2e00726d6476225afe25ab4fbd49aec1ed28d13",
-      "coverage": "2015-04..2026-08",
+      "input_fingerprint": "sha256:515b53d3c42a3f97a83b0cddb4154fd92bae9cb778984e0eeb50cb1c1434a950",
+      "coverage": "2015-04..2026-10",
       "primary_source_table": "domestic_route_monthly",
       "metric_semantics": "domestic_route_segment_passengers"
     },
     "noida_delhi_menu": {
+      "alt": "Delhi's 15 largest route markets: IXB (Siliguri) grew fastest (+27%). Bidirectional DEL city-pair passengers, Nov 2025\u2013Oct 2026 vs Nov 2024\u2013Oct 2025 \u00b7 top 15 of 98 observed markets. Delhi (DEL) is an observable NCR proxy: a research queue, not a Noida forecast or route recommendation. Source coverage 2015-04 to 2026-10.",
+      "table": "charts/noida/tables/noida_delhi_menu.csv",
       "file": "charts/noida/noida_delhi_menu.png",
-      "sha256": "371e5a4ae72b5fe2c0da5d81ac5182d52e8c17d35d29deddeef77cf82e93a718",
+      "sha256": "462614777379e6fd6c5f3cf655b47640bc42b00d45f113eea67c425090e5e834",
       "inputs": [
-        "data/processed/domestic_route_monthly.csv"
+        "data/processed/domestic_route_monthly.csv",
+        "data/processed/reporting_status.csv"
       ],
-      "input_fingerprint": "sha256:34848d5b17ecba52eea3284df2e00726d6476225afe25ab4fbd49aec1ed28d13",
-      "coverage": "2015-04..2026-08",
+      "input_fingerprint": "sha256:515b53d3c42a3f97a83b0cddb4154fd92bae9cb778984e0eeb50cb1c1434a950",
+      "coverage": "2015-04..2026-10",
       "primary_source_table": "domestic_route_monthly",
       "metric_semantics": "domestic_route_segment_passengers"
     }
