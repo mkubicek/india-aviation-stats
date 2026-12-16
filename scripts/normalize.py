@@ -1359,8 +1359,6 @@ def aggregate_family(source_dir, output_dir, family, audit=None):
             if source_key(Path(name)) in empty_keys:
                 raise ValueError(f"Previously populated source now parses empty: {name}")
             if source_key(Path(name)) not in keys:
-                digest = audit["old_hashes"][name]
-                audit["stale"][name] = audit["hashes"][name] = digest
                 frames.append(data)
     combined = (
         pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=[*columns, "Source"])
@@ -1413,6 +1411,12 @@ def aggregate_all():
     for name in ("city", "carrier"):
         aggregate_family(DGCA_RAW_DIR / "xlsx/domestic", out, "domestic/" + name, audit)
     aggregate_international(DGCA_RAW_DIR / "xlsx/international", out, audit)
+    # Some workbooks supply only a filing note or control. Track missing
+    # sources by reporting unit, including those without any traffic rows.
+    refreshed = {source_key(Path(name)) for name in audit["hashes"]}
+    for name, digest in audit["old_hashes"].items():
+        if source_key(Path(name)) not in refreshed:
+            audit["stale"][name] = audit["hashes"][name] = digest
     for key, name, columns in [
         ("notes", "domestic/source_notes.csv", ["file", "sheet", "cell", "text", "period"]),
         (

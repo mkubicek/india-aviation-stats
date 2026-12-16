@@ -57,6 +57,21 @@ def test_normalized_snapshot_stays_exact_on_cache_miss(tmp_path, monkeypatch):
     assert data["stale"] and data["stale"].items() <= data["hashes"].items()
 
 
+def test_note_only_source_survives_cache_miss(tmp_path, monkeypatch):
+    monkeypatch.setattr(normalize, "AGGREGATED_DIR", tmp_path)
+    monkeypatch.setattr(normalize, "DGCA_RAW_DIR", tmp_path / "empty")
+    name = "Details of metro and non metro November 2026.xlsx"
+    register = tmp_path / "sources.json"
+    register.write_text(json.dumps({"hashes": {name: "abc"}}))
+    notes = tmp_path / "domestic/source_notes.csv"
+    notes.parent.mkdir()
+    snapshot = f"file,sheet,cell,text,period\n{name},1,A33,Missing filing,unknown\n"
+    notes.write_text(snapshot)
+    normalize.aggregate_all()
+    assert notes.read_text() == snapshot
+    assert json.loads(register.read_text())["stale"] == {name: "abc"}
+
+
 @pytest.mark.parametrize("unit", ["THOUSAND", "THOUSANDS", "(IN NUMBER)", "MILLION"])
 def test_all_kilometre_units_checked(unit):
     frame = pd.DataFrame([["MONTH"] + [unit] * 16, [None] + [unit] * 16])
