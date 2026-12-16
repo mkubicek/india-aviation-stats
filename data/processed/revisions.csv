@@ -1,4 +1,6 @@
 release_id,release_date,table,period,entity,column,old,new,kind
+2026-12-16-e16140a5e7,2026-12-16,carrier_monthly,2019-11,Air India scheduled_domestic,freight_tonnes,5913.439,5913.44,restated
+2026-12-16-e16140a5e7,2026-12-16,carrier_monthly,2021-03,AirAsia India scheduled_domestic,mail_tonnes,211.753,211.754,restated
 2026-12-16-93e2bb01df,2026-12-16,airport_coverage,2015,,rows,,101,added
 2026-12-16-93e2bb01df,2026-12-16,airport_coverage,2016,,rows,,104,added
 2026-12-16-93e2bb01df,2026-12-16,airport_coverage,2017,,rows,,115,added

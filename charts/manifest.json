@@ -22,7 +22,7 @@
         "vmin": 60
       },
       "primary_source_table": "airport_monthly",
-      "sha256": "18a55ec5ecd18480c85d84108557ab39b924f0bbc7079c78636477822a2577a9",
+      "sha256": "cd6e42f58b809b4590b4073d017edddf04183b4d295e19eeefce027d897316b6",
       "table": "charts/tables/airport_seasonality_fingerprint.csv"
     },
     "domestic_market_share_gainers": {
@@ -39,7 +39,7 @@
         "window_months": 12
       },
       "primary_source_table": "airport_monthly",
-      "sha256": "a63f10251962eb64152a3716b7209042d0a068322c8532f3723b41c68e09645d",
+      "sha256": "fcaf747bc3802be5e5fe48766a08f1be4d22072a980e245c98b04962cde9932f",
       "table": "charts/tables/domestic_market_share_gainers.csv"
     },
     "india_domestic_demand_pulse": {
@@ -54,7 +54,7 @@
         "moving_average_months": 12
       },
       "primary_source_table": "domestic_national_monthly",
-      "sha256": "847d7704e7cfb78d6656a71d9b337bea4877df710b9a557fbf425d27edf82a18",
+      "sha256": "6550eac2f49439fb611f119624de5d22e90295efdea03e8674cbaa9ea90eb85f",
       "table": "charts/tables/india_domestic_demand_pulse.csv"
     },
     "international_gateway_share_gainers": {
@@ -70,7 +70,7 @@
         "window_quarters": 4
       },
       "primary_source_table": "airport_international_quarterly",
-      "sha256": "dfcf62c14075f130465288594bab19df216fb1ded1133782193132303ad38537",
+      "sha256": "0f36122098135e7877158043dc02687b8c69b00c4abf2b7a7cf37cce34aaf767",
       "table": "charts/tables/international_gateway_share_gainers.csv"
     },
     "newcomer_airport_rampup_24m": {
@@ -90,7 +90,7 @@
         "ramp_months": 24
       },
       "primary_source_table": "airport_monthly",
-      "sha256": "f6a3d1e5f6656e192acc42f2b1fb2edc79e70610eed20efb36a3e4847d20453e",
+      "sha256": "e5926d3343325d82c9188ee14ad2f183e3cdf1b82018f9927e68831018d252b3",
       "table": "charts/tables/newcomer_airport_rampup_24m.csv"
     },
     "top_airport_traffic_trends": {
@@ -108,7 +108,7 @@
         "trailing_window_months": 12
       },
       "primary_source_table": "airport_monthly",
-      "sha256": "1245b21f3b628d489010efa01e2ff94bb1d331d10cbce487fb18aed8a0aaaab9",
+      "sha256": "95abb229961ac76a6caf246232caca116fcb7086dbe5b3b2c90984680a026bd1",
       "table": "charts/tables/top_airport_traffic_trends.csv"
     }
   },

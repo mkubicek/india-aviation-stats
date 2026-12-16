@@ -2,6 +2,12 @@
 
 [Every changed field and removed row](revisions.csv) is available as CSV. Added rows are counted by period. A restatement can change several fields.
 
+## 2026-12-16-e16140a5e7
+
+| Table | Added rows | Removed rows | Restated rows | Changed fields | Schema |
+| --- | ---: | ---: | ---: | ---: | --- |
+| carrier_monthly | 0 | 0 | 2 | 2 |  |
+
 ## 2026-12-16-93e2bb01df
 
 | Table | Added rows | Removed rows | Restated rows | Changed fields | Schema |

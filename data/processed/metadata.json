@@ -3,21 +3,21 @@
   "schema_version": "2.0",
   "release": {
     "mappings_sha256": "01aaab018d0ded31d6bb8f1eb3a8e6bd46b8aee9dce3b6cd19a256ec76face4a",
-    "sources_manifest_sha256": "b59a728b8c839966cb2233d03f755071e071eaa96b33d455cefbcd0f47277ffa",
+    "sources_manifest_sha256": "c07bfc7bdbff1bab34fc87ccc59824cda92ab1d292df384f6f98ec97b0638e3e",
     "normalized_sha256": {
-      "control_totals.csv": "aec85d95c5b0d8ce61e35321173c8b5d3cf095a3d262a4b5ae10a68fc318bc36",
+      "control_totals.csv": "77b5b4989c0d7962ba963d74c779e4fba53e775191262f34b499d3675daed916",
       "domestic/carrier.csv": "f8116cc531387c0e3c166dfe05749eab9886721ff76191a471ca60ded13c668d",
-      "domestic/city.csv": "c41eaeb2d6e08df2b21446ef20f60ce5c84364c3b1d4db5f7b9bafde19b47e5e",
-      "domestic/source_notes.csv": "2ba30b78bea095b7226575b798a9df8cab28990444da682dc84a3ac67769d6df",
+      "domestic/city.csv": "34aa3968305523e630274643d9c67f3c5959ba988663aefa0a9a475f4e938d15",
+      "domestic/source_notes.csv": "b82f3443608f0e5adacf4c8ee14a4e512d92711fa93dc8de2d50e4e2dc0ff66e",
       "international/carrier.csv": "d5a1ae6230c631237e6cbd15714716134faf04369de16c71684157d75b9b4738",
       "international/carrier_quarterly.csv": "922f42e6c46404ed0602e2da2b83661bbcf56eb35d6e57b6c8e19edd02affd9f",
       "international/city.csv": "d585302f3b90497a6bdc80c4f345b7462390ec13f083aa61fa326be136204613",
       "international/country.csv": "cf1a7af29bf7237b89b29c75c0e1ff76a508c77335eadebb8bae2c44ab66b731",
-      "sources.json": "4cd9b8463e4a498c6ecece046bee0674dfad5a0e1946cad26e626802fc1b6765"
+      "sources.json": "a4b92d2317af73bc963047d60963a3ea5ab9dfb54ba5457d1e626dc12a16aeb0"
     },
-    "code_sha256": "767853b286c7cb446a5a4a2ad021d80e07246c4e6575263a6fce5eaf1fb5fe38",
-    "id": "13c376fa9fe62c1d",
-    "code_commit": "93e2bb01dfd9575ebfc1145bffbd93b2ed20847b"
+    "code_sha256": "b27505daf8c2f3662bc9edb799d5f2443c892dd36a287eca7b68c802a67cd4e1",
+    "id": "c979eb0b0c1f19bd",
+    "code_commit": "e16140a5e7cbcddc2084443161c3e795a59c5368"
   },
   "stale_sources": {},
   "processed_date": "2026-12-16",
