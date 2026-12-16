@@ -114,7 +114,8 @@ def test_parse_domestic_carrier_file(tmp_path):
                 "",
                 "Monthly Traffic And Operating Statistics ( Scheduled Domestic Services)",
             ],
-            ["MONTH", "AIRCRAFT FLOWN"],
+            ["MONTH", "AIRCRAFT FLOWN", "", "", "", "THOUSANDS", "THOUSAND"]+[""]*8+["THOUSAND"],
+            ["","","","THOUSAND"]+[""]*10+["THOUSANDS"],
             ["JAN", 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
             [
                 "2025",

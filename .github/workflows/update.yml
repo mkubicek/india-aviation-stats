@@ -13,34 +13,52 @@ on:
       generate_gifs:
         description: "Generate GIF animations (slow)"
         type: boolean
-        default: true
+        default: false
+
+concurrency:
+  group: weekly-refresh
+  cancel-in-progress: false
 
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+    outputs:
+      outcomes: ${{ toJSON(steps.outcomes.outputs) }}
+      published: ${{ steps.push.outputs.published }}
+      timed_out: ${{ steps.download.outputs.timed_out }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONPATH: scripts
 
     steps:
       - name: Checkout
+        id: checkout
         uses: actions/checkout@v7
 
       - name: Set up Python
+        id: python
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       - name: Install uv
+        id: uv
         uses: astral-sh/setup-uv@v8.2.0
 
       - name: Install dependencies
+        id: install
         run: uv sync --frozen
 
       - name: Restore raw data cache
-        id: raw-cache
+        id: cache
         uses: actions/cache/restore@v6
         with:
           path: data/raw.tar.zst
@@ -49,6 +67,7 @@ jobs:
             raw-data-v4-
 
       - name: Extract cached raw data
+        id: extract
         if: hashFiles('data/raw.tar.zst') != ''
         run: |
           mkdir -p data/raw
@@ -60,11 +79,14 @@ jobs:
 
       - name: Fetch data
         id: download
-        run: uv run python scripts/fetch.py
+        run: |
+          mkdir -p logs
+          uv run python scripts/fetch.py |& tee logs/download.log
         env:
           DOWNLOAD_TIMEOUT: "600"
 
       - name: Re-pack raw data cache
+        id: pack
         if: always()
         run: |
           if [ -d data/raw ] && find data/raw -type f | grep -q .; then
@@ -73,71 +95,55 @@ jobs:
           fi
 
       - name: Save raw data cache
-        if: always() && hashFiles('data/raw.tar.zst') != ''
+        id: save
+        if: always() && steps.pack.outcome == 'success' && hashFiles('data/raw.tar.zst') != ''
         uses: actions/cache/save@v6
         with:
           path: data/raw.tar.zst
           key: raw-data-v4-${{ hashFiles('scripts/fetch.py', 'scripts/normalize.py', 'pyproject.toml', 'uv.lock') }}-${{ github.run_id }}
 
-      - name: Clean data into canonical CSV datasets
+      - name: Clean data
+        id: clean
         if: steps.download.outputs.timed_out != 'true'
-        run: uv run python scripts/clean.py
+        run: uv run python scripts/clean.py |& tee logs/clean.log
 
-      # After clean, so the tests that read data/processed/ assert against the
-      # tables this run is about to publish rather than last month's committed
-      # ones. Raw is present either way, so the raw-dependent integration tests
-      # still execute on warm-cache runs and skip cleanly when raw is absent.
       - name: Run tests
-        run: uv run pytest -q
+        id: tests
+        if: steps.clean.outcome == 'success'
+        run: uv run pytest -q -rf |& tee logs/tests.log
 
-      - name: Validate (BLOCKING gate + assumptions ledger + revision log)
+      - name: Validate and record revisions
         id: validate
-        if: steps.download.outputs.timed_out != 'true'
-        continue-on-error: true
-        run: PYTHONPATH=scripts uv run python -m validate --assumptions --revisions
-
-      # Stale-data governance: a BLOCKING gate failure (e.g. an unclassified
-      # overlap from a new DGCA label, or a TRIGGERED assumption) keeps the
-      # last-good published data and opens an issue - it never silently ships a
-      # now-wrong merge. Clean newcomers stay advisory and still publish.
-      - name: Open issue on validation failure
-        if: steps.validate.outcome == 'failure'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const title = `Data validation gate failed on ${new Date().toISOString().slice(0,10)}`;
-            const body = [
-              'The monthly refresh hit a BLOCKING validation failure, so the published',
-              'data was **not** updated (last-good kept). Most likely a new DGCA label',
-              'overlaps an existing airport and needs classifying in `mappings.yaml`,',
-              'or an assumption TRIGGERED.',
-              '',
-              'See the failed run and `data/processed/validation_report.json`.',
-            ].join('\n');
-            await github.rest.issues.create({
-              owner: context.repo.owner, repo: context.repo.repo,
-              title, body, labels: ['data-quality'],
-            });
+        if: always() && steps.clean.outcome == 'success'
+        run: uv run python -m validate --assumptions --revisions |& tee logs/validate.log
 
       - name: Generate charts and dashboard summary
-        if: steps.download.outputs.timed_out != 'true' && steps.validate.outcome == 'success'
+        id: charts
+        if: success() && steps.validate.outcome == 'success' && steps.tests.outcome == 'success'
         run: |
           if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.generate_gifs }}" == "true" ]]; then
             uv run python scripts/chart.py --include-gifs
           else
             uv run python scripts/chart.py
-          fi
+          fi |& tee logs/charts.log
 
       - name: Generate Noida focus page
-        if: steps.download.outputs.timed_out != 'true' && steps.validate.outcome == 'success'
-        run: PYTHONPATH=scripts uv run python scripts/noida.py
+        id: noida
+        if: success() && steps.validate.outcome == 'success' && steps.tests.outcome == 'success'
+        run: uv run python scripts/noida.py |& tee logs/noida.log
+
+      - name: Build airport explorer
+        id: explore
+        if: steps.noida.outcome == 'success'
+        run: uv run python scripts/explore.py |& tee logs/explore.log
 
       - name: Commit and push
-        if: steps.download.outputs.timed_out != 'true' && steps.validate.outcome == 'success'
+        id: push
+        if: success() && steps.validate.outcome == 'success' && steps.tests.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/processed/ charts/ index.html noida.html .nojekyll assumptions/index.md
+          git add data/normalized/ data/processed/ explore/ charts/ index.html noida.html .nojekyll assumptions/index.md
           [ -f data/sources_manifest.csv ] && git add data/sources_manifest.csv || true
           if [ -s warnings.log ]; then
             git add -f warnings.log
@@ -148,3 +154,67 @@ jobs:
             git commit -m "Update data and charts $(date +%Y-%m-%d)"
             git push
           fi
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: Record stage outcomes
+        id: outcomes
+        if: always()
+        run: |
+          {
+            echo "checkout=${{ steps.checkout.outcome }}"
+            echo "python=${{ steps.python.outcome }}"
+            echo "uv=${{ steps.uv.outcome }}"
+            echo "install=${{ steps.install.outcome }}"
+            echo "cache=${{ steps.cache.outcome }}"
+            echo "extract=${{ steps.extract.outcome }}"
+            echo "download=${{ steps.download.outcome }}"
+            echo "pack=${{ steps.pack.outcome }}"
+            echo "save=${{ steps.save.outcome }}"
+            echo "clean=${{ steps.clean.outcome }}"
+            echo "tests=${{ steps.tests.outcome }}"
+            echo "validate=${{ steps.validate.outcome }}"
+            echo "charts=${{ steps.charts.outcome }}"
+            echo "noida=${{ steps.noida.outcome }}"
+            echo "explore=${{ steps.explore.outcome }}"
+            echo "push=${{ steps.push.outcome }}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload diagnostics
+        id: diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostics
+          path: |
+            logs/
+            data/processed/validation_report.json
+            warnings.log
+
+  report:
+    needs: update
+    if: always()
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        id: checkout
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/download-artifact@v4
+        id: diagnostics
+        continue-on-error: true
+        with:
+          name: diagnostics
+      - name: Record incident or recovery
+        id: report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOMES: ${{ needs.update.outputs.outcomes }}
+          RESULT: ${{ needs.update.result }}
+          PUBLISHED: ${{ needs.update.outputs.published }}
+          TIMED_OUT: ${{ needs.update.outputs.timed_out }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/ci_report.py

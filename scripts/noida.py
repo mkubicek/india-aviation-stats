@@ -11,6 +11,8 @@ Run: uv run python scripts/noida.py
 from __future__ import annotations
 
 import json
+from html import escape
+import exhibits
 import math
 from datetime import date
 from pathlib import Path
@@ -60,9 +62,10 @@ LINE = dict(linewidth=2.2, solid_capstyle="round", solid_joinstyle="round")
 MARK = dict(marker="o", markersize=5.5, markeredgewidth=1.2, markeredgecolor=c.BG)
 
 
-def save(fig: plt.Figure, chart_id: str) -> Path:
+def save(fig: plt.Figure, chart_id: str, table) -> Path:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / f"{chart_id}.png"
+    exhibits.export(fig, path, table)
     fig.savefig(
         path,
         dpi=c.DPI,
@@ -178,14 +181,16 @@ def chart_ramp_benchmark(monthly: pd.DataFrame, *, coverage: str, fingerprint: s
         observed = s.dropna()
         last_pos = int(s.index.get_loc(observed.index[-1])) + 1
         window_open = s.index[-1] > latest_period
-        label = c.airport_label(airport)
+        label = c.display_code(airport)
         if window_open:
-            label += f" ({last_pos} months so far)"
+            label += f" ({last_pos} mo)"
+        place_left = window_open and last_pos > RAMP_WINDOW / 3
         ax.plot(x, s.values, color=SERIES[airport], **LINE)
         ax.annotate(
             label,
             (last_pos, float(observed.iloc[-1])),
-            xytext=(7, 0),
+            xytext=(-3 if place_left else 6, 9 if window_open else 0),
+            ha="right" if place_left else "left",
             textcoords="offset points",
             fontsize=9.5,
             fontweight="bold",
@@ -194,18 +199,22 @@ def chart_ramp_benchmark(monthly: pd.DataFrame, *, coverage: str, fingerprint: s
         )
         peak = float(observed.max())
         if peak < 10_000:
-            clauses.append((peak, f"{airport} under {math.ceil(peak / 1000)}K throughout"))
+            clauses.append(
+                (peak, f"{c.display_code(airport)} under {math.ceil(peak / 1000)}K throughout")
+            )
         else:
             clauses.append(
-                (float(observed.iloc[-1]),
-                 f"{airport} at {label_scale(float(observed.iloc[-1]))} by month {last_pos}")
+                (
+                    float(observed.iloc[-1]),
+                    f"{c.display_code(airport)} at {label_scale(float(observed.iloc[-1]))} by month {last_pos}",
+                )
             )
 
     title = "Newcomer ramp-ups: " + "; ".join(
         text for _, text in sorted(clauses, key=lambda item: -item[0])
     )
     windows = ", ".join(
-        f"{a} from {series[a].index[0].strftime('%b %Y')}"
+        f"{c.display_code(a)} {series[a].index[0]}–{series[a].last_valid_index()}"
         for a in ANALOGUES + [NEWCOMER]
         if a in series
     )
@@ -233,7 +242,13 @@ def chart_ramp_benchmark(monthly: pd.DataFrame, *, coverage: str, fingerprint: s
         caveat="A first observed month may be partial (mid-month opening); months with no published DGCA row appear as line gaps. Analogues differ in catchment, era, and operating model; they bound plausibility, they do not predict.",
     )
     fig.subplots_adjust(left=0.08, right=0.95, top=0.84, bottom=0.15)
-    save(fig, "noida_ramp_benchmark")
+    save(
+        fig,
+        "noida_ramp_benchmark",
+        pd.DataFrame({k: v.values for k, v in series.items()}, index=x)
+        .rename_axis("month_since_opening")
+        .reset_index(),
+    )
     return "noida_ramp_benchmark"
 
 
@@ -283,12 +298,13 @@ def chart_nmia_tracker(monthly: pd.DataFrame, *, coverage: str, fingerprint: str
     c.style_axis(
         ax,
         f"Navi Mumbai holds {observed.iloc[-1]:.1f}% of Mumbai's two-airport traffic "
-        f"after {len(share)} months",
-        "NMIA share of combined NMIA + BOM airport passenger movements, by month since opening",
+        f"in {observed.index[-1]}",
+        f"NMI share of combined NMI + BOM airport passenger movements, {share.index[0]}–{share.index[-1]}",
         "Share of Mumbai-system throughput",
     )
-    ax.set_xticks(x)
-    ax.set_xticklabels([p.strftime("%b %Y") for p in share.index], fontsize=9)
+    ticks = np.linspace(0, len(share) - 1, min(10, len(share)), dtype=int)
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([share.index[i].strftime("%b %Y") for i in ticks], fontsize=9)
     upper = max(20.0, float(share.max()) * 1.25)
     ax.set_ylim(0, upper)
     ax.set_yticks(np.arange(0, upper + 0.1, 5))
@@ -297,10 +313,10 @@ def chart_nmia_tracker(monthly: pd.DataFrame, *, coverage: str, fingerprint: str
         fig,
         coverage=coverage,
         fingerprint=fingerprint,
-        caveat="Share steps reflect airlines moving capacity in blocks. Observational, not a Noida forecast.",
+        caveat="Passenger counts alone cannot explain changes in Navi Mumbai’s share.",
     )
     fig.subplots_adjust(left=0.08, right=0.95, top=0.84, bottom=0.13)
-    save(fig, "noida_nmia_tracker")
+    save(fig, "noida_nmia_tracker", share.rename("share_pct").rename_axis("month").reset_index())
     return "noida_nmia_tracker"
 
 
@@ -402,17 +418,20 @@ def chart_airline_groups(carrier: pd.DataFrame, *, coverage: str, fingerprint: s
         caveat=f"Air India group = {', '.join(ai_members)}, today's membership applied across the full window; DGCA does not publish airline traffic per airport.",
     )
     fig.subplots_adjust(left=0.08, right=0.95, top=0.84, bottom=0.13)
-    save(fig, "noida_airline_groups")
+    save(fig, "noida_airline_groups", pd.DataFrame(shares).rename_axis("year").reset_index())
     return "noida_airline_groups"
 
 
 def chart_growth_pause(carrier: pd.DataFrame, *, coverage: str, fingerprint: str) -> str | None:
     national, t12, _, t12_yoy = c.domestic_demand_series(carrier)
-    t12_clean = t12.dropna()
-    if len(t12_clean) < 24:
+    end = t12.last_valid_index()
+    if end is None or pd.isna(t12_yoy.loc[end]):
         return None
-    latest_yoy = float(t12_yoy.dropna().iloc[-1] * 100)
-    span_years = min(10, (len(t12_clean) - 1) // 12)
+    t12_clean = t12.loc[t12.first_valid_index() : end]
+    latest_yoy = float(t12_yoy.loc[end] * 100)
+    span_years = next((n for n in range(10, 0, -1) if pd.notna(t12.get(end - n * 12))), None)
+    if not span_years:
+        return None
     base = float(t12_clean.iloc[-(span_years * 12) - 1])
     trend = (float(t12_clean.iloc[-1]) / base) ** (1 / span_years) - 1 if base > 0 else np.nan
 
@@ -459,7 +478,7 @@ def chart_growth_pause(carrier: pd.DataFrame, *, coverage: str, fingerprint: str
         f"India's domestic market {pct_phrase(latest_yoy)} in the latest 12 months, "
         f"against a {trend * 100:.1f}%-a-year {span_years}-year trend",
         "Scheduled domestic passengers carried, trailing 12-month total, counted once "
-        f"per journey; trend = compound annual growth over the trailing {span_years} years",
+        f"per journey · {end - 11}–{end} vs {end - 23}–{end - 12} · {span_years}-year compound growth",
         "Trailing 12-month passengers carried",
     )
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(c.fmt_millions))
@@ -475,7 +494,7 @@ def chart_growth_pause(carrier: pd.DataFrame, *, coverage: str, fingerprint: str
         caveat="The data cannot distinguish a cyclical pause from a structural slowdown; early Noida traffic reads against this baseline.",
     )
     fig.subplots_adjust(left=0.08, right=0.95, top=0.84, bottom=0.13)
-    save(fig, "noida_growth_pause")
+    save(fig, "noida_growth_pause", t12_clean.rename("trailing_12m").rename_axis("month").reset_index())
     return "noida_growth_pause"
 
 
@@ -484,42 +503,60 @@ def chart_supply_demand(carrier: pd.DataFrame, *, coverage: str, fingerprint: st
 
     sd = c.add_month_period(carrier[carrier["service_type"] == "scheduled_domestic"])
     by_month = (
-        sd.groupby("period")[["passengers", "seat_km", "passenger_km"]].sum().sort_index()
+        sd.groupby("period")[["passengers", "seat_km_thousands", "passenger_km_thousands"]]
+        .sum()
+        .sort_index()
     )
     full = pd.period_range(by_month.index.min(), by_month.index.max(), freq="M")
     by_month = by_month.reindex(full)
     for period in KNOWN_ZERO_MONTHS:
         if period in by_month.index and by_month.loc[period].isna().all():
             by_month.loc[period] = 0
-    if by_month.isna().any().any():
-        # An unpublished month that is not a documented zero: refuse to plot
-        # windows that would silently read it as a collapse.
-        print("  Skipped noida_supply_demand: carrier months missing beyond known zeros", flush=True)
+    t12 = by_month.rolling(12, min_periods=12).sum()
+    if t12.tail(INDEX_WINDOW_MONTHS + 1).isna().any().any():
         return None
-    t12 = by_month.rolling(12, min_periods=12).sum().dropna()
     if len(t12) < INDEX_WINDOW_MONTHS + 1:
         return None
     window = t12.iloc[-(INDEX_WINDOW_MONTHS + 1):]
     base = window.iloc[0]
     anchor = t12.iloc[-13]
-    if min(float(base["seat_km"]), float(base["passenger_km"]), float(base["passengers"])) <= 0:
+    if (
+        min(
+            float(base["seat_km_thousands"]),
+            float(base["passenger_km_thousands"]),
+            float(base["passengers"]),
+        )
+        <= 0
+    ):
         return None
-    if min(float(anchor["seat_km"]), float(anchor["passenger_km"]), float(anchor["passengers"])) <= 0:
+    if (
+        min(
+            float(anchor["seat_km_thousands"]),
+            float(anchor["passenger_km_thousands"]),
+            float(anchor["passengers"]),
+        )
+        <= 0
+    ):
         return None
     # Like-for-like: both series are distance-weighted, so their ratio IS the
     # load factor shown in the panel. Passenger headcount is quoted alongside.
-    ask_idx = window["seat_km"] / float(base["seat_km"]) * 100
-    rpk_idx = window["passenger_km"] / float(base["passenger_km"]) * 100
+    ask_idx = window["seat_km_thousands"] / float(base["seat_km_thousands"]) * 100
+    rpk_idx = window["passenger_km_thousands"] / float(base["passenger_km_thousands"]) * 100
     ask_g = float(ask_idx.iloc[-1]) - 100
     rpk_g = float(rpk_idx.iloc[-1]) - 100
     pax_g = (float(window["passengers"].iloc[-1]) / float(base["passengers"]) - 1) * 100
-    plf = t12["passenger_km"] / t12["seat_km"] * 100
+    plf = t12["passenger_km_thousands"] / t12["seat_km_thousands"] * 100
     plf_now = float(plf.iloc[-1])
     plf_peak = float(plf.max())
     plf_peak_period = plf.idxmax()
-    ask_yoy = (float(t12["seat_km"].iloc[-1]) / float(anchor["seat_km"]) - 1) * 100
-    rpk_yoy = (float(t12["passenger_km"].iloc[-1]) / float(anchor["passenger_km"]) - 1) * 100
-    REGISTER["supply"] = dict(ask_yoy=ask_yoy, rpk_yoy=rpk_yoy)
+    ask_yoy = (float(t12["seat_km_thousands"].iloc[-1]) / float(anchor["seat_km_thousands"]) - 1) * 100
+    rpk_yoy = (
+        float(t12["passenger_km_thousands"].iloc[-1]) / float(anchor["passenger_km_thousands"]) - 1
+    ) * 100
+    end = t12.index[-1]
+    REGISTER["supply"] = dict(
+        ask_yoy=ask_yoy, rpk_yoy=rpk_yoy, window=f"{end - 11}–{end} against {end - 23}–{end - 12}"
+    )
 
     fig, ax = new_fig()
     x = window.index.to_timestamp()
@@ -585,7 +622,13 @@ def chart_supply_demand(carrier: pd.DataFrame, *, coverage: str, fingerprint: st
         caveat=f"Both series weight by distance; passenger journeys moved {moved_phrase(pax_g)} on the same window. The data cannot show whether capacity followed demand or constrained it.",
     )
     fig.subplots_adjust(left=0.08, right=0.95, top=0.84, bottom=0.13)
-    save(fig, "noida_supply_demand")
+    save(
+        fig,
+        "noida_supply_demand",
+        pd.DataFrame({"seat_km_index": ask_idx, "passenger_km_index": rpk_idx})
+        .rename_axis("month")
+        .reset_index(),
+    )
     return "noida_supply_demand"
 
 
@@ -695,7 +738,7 @@ def chart_beyond_trunk(routes: pd.DataFrame, *, coverage: str, fingerprint: str)
         caveat="A structural shift in demand geography; it does not by itself establish which off-trunk routes are viable from any airport.",
     )
     fig.subplots_adjust(left=0.08, right=0.95, top=0.84, bottom=0.13)
-    save(fig, "noida_beyond_trunk")
+    save(fig, "noida_beyond_trunk", pd.DataFrame({"year": complete, "outside_top_pct": shares}))
     return "noida_beyond_trunk"
 
 
@@ -797,7 +840,13 @@ def chart_delhi_menu(routes: pd.DataFrame, *, coverage: str, fingerprint: str) -
         fingerprint=fingerprint,
         caveat="Delhi (DEL) is an observable NCR proxy: a research queue, not a Noida forecast or route recommendation.",
     )
-    save(fig, "noida_delhi_menu")
+    save(
+        fig,
+        "noida_delhi_menu",
+        pd.DataFrame({"passengers": top, "prior": mv_p.reindex(top.index)})
+        .rename_axis("partner")
+        .reset_index(),
+    )
     return "noida_delhi_menu"
 
 
@@ -827,18 +876,13 @@ def chart_ncr_vs_mmr(monthly: pd.DataFrame, *, coverage: str, fingerprint: str) 
             color=c.TEXT,
             va="center",
         )
-    # Name only members with published rows; a defined member without rows is
-    # disclosed as absent instead of silently reading as part of the sum.
-    published = set(m["airport"].unique())
-    ncr_present = [a for a in NCR_AIRPORTS if a in published]
-    mmr_present = [a for a in MMR_AIRPORTS if a in published]
-    missing = [a for a in NCR_AIRPORTS + MMR_AIRPORTS if a not in published]
+    published = set(m.loc[m.year.isin(complete), "airport"])
+    ncr_present = [c.display_code(a) for a in NCR_AIRPORTS if a in published]
+    mmr_present = [c.display_code(a) for a in MMR_AIRPORTS if a in published]
     subtitle = (
-        f"Annual domestic airport throughput by region: {'+'.join(ncr_present)} vs "
-        f"{'+'.join(mmr_present)}, complete years"
+        f"Annual domestic airport throughput · {'+'.join(ncr_present)} vs "
+        f"{'+'.join(mmr_present)} · complete calendar years {complete[0]}–{complete[-1]}"
     )
-    if missing:
-        subtitle += f" · no published rows yet: {', '.join(missing)}"
     c.style_axis(
         ax,
         f"Delhi-region airports handled {ncr[-1]:.0f}M passenger movements in {complete[-1]}; "
@@ -857,7 +901,11 @@ def chart_ncr_vs_mmr(monthly: pd.DataFrame, *, coverage: str, fingerprint: str) 
         caveat="Airport throughput (arrivals + departures), not unique passengers. A complete year is national; an individual airport may have fewer published rows in it.",
     )
     fig.subplots_adjust(left=0.08, right=0.95, top=0.84, bottom=0.13)
-    save(fig, "noida_ncr_vs_mmr")
+    save(
+        fig,
+        "noida_ncr_vs_mmr",
+        pd.DataFrame({"year": complete, "Delhi_millions": ncr, "Mumbai_millions": mmr}),
+    )
     return "noida_ncr_vs_mmr"
 
 
@@ -875,9 +923,17 @@ def chart_del_vs_rest(monthly: pd.DataFrame, *, coverage: str, fingerprint: str)
         print(f"  Skipped noida_del_vs_rest: large airports without current rows: {', '.join(large_dormant)}", flush=True)
         return None
     del_t12 = t12["DEL"]
-    rest_t12 = t12.drop(columns=["DEL"]).sum(axis=1)
+    # Aggregate observations before rolling so a gap in a small airport
+    # does not remove its other eleven months from the national benchmark.
+    rest_t12 = pivot.drop(columns=["DEL"]).sum(axis=1).rolling(12).sum().reindex(t12.index)
     window = slice(-(INDEX_WINDOW_MONTHS + 1), None)
     del_w, rest_w = del_t12.iloc[window], rest_t12.iloc[window]
+    if (
+        del_w.isna().any()
+        or rest_w.isna().any()
+        or del_w.index[-1] - INDEX_WINDOW_MONTHS != del_w.index[0]
+    ):
+        return None
     if float(del_w.iloc[0]) <= 0 or float(rest_w.iloc[0]) <= 0:
         return None
     del_idx = del_w / float(del_w.iloc[0]) * 100
@@ -934,7 +990,11 @@ def chart_del_vs_rest(monthly: pd.DataFrame, *, coverage: str, fingerprint: str)
         )
     c.add_footer(fig, coverage=coverage, fingerprint=fingerprint, caveat=caveat)
     fig.subplots_adjust(left=0.08, right=0.95, top=0.84, bottom=0.13)
-    save(fig, "noida_del_vs_rest")
+    save(
+        fig,
+        "noida_del_vs_rest",
+        pd.DataFrame({"DEL": del_idx, "rest": rest_idx}).rename_axis("month").reset_index(),
+    )
     return "noida_del_vs_rest"
 
 
@@ -943,7 +1003,7 @@ def chart_del_international(quarterly: pd.DataFrame, *, coverage: str, fingerpri
     t4 = c.complete_rolling_sum(pivot, 4)
     if t4.empty or "DEL" not in t4.columns or len(t4) < 5:
         return None
-    total = t4.sum(axis=1)
+    total = pivot.sum(axis=1).rolling(4).sum().reindex(t4.index)
     share = t4["DEL"] / total.where(total > 0) * 100
     share = share.dropna()
     if len(share) < 5:
@@ -1018,7 +1078,7 @@ def chart_del_international(quarterly: pd.DataFrame, *, coverage: str, fingerpri
         caveat="Endpoint traffic at Indian gateways only; DGCA does not publish which foreign routes carry it.",
     )
     fig.subplots_adjust(left=0.08, right=0.95, top=0.84, bottom=0.13)
-    save(fig, "noida_del_international")
+    save(fig, "noida_del_international", share.rename("share_pct").rename_axis("quarter").reset_index())
     return "noida_del_international"
 
 
@@ -1033,6 +1093,12 @@ def chart_del_seasonality(monthly: pd.DataFrame, *, coverage: str, fingerprint: 
     by_ym = rows.groupby(["year", "month"])["passengers"].sum().reset_index()
     annual = by_ym.groupby("year")["passengers"].transform("sum")
     by_ym["index"] = by_ym["passengers"] / (annual / 12) * 100
+    covid_years = [y for y in c.SEASONALITY_EXCLUDED_YEARS if y in complete]
+    profile_ex = by_ym.groupby("month")["index"].median()
+    by_ym = by_ym[~by_ym.year.isin(covid_years)]
+    complete = [y for y in complete if y not in covid_years]
+    if len(complete) < 3:
+        return None
     profile = by_ym.groupby("month")["index"].median().reindex(range(1, 13))
     peak_month = int(profile.idxmax())
     trough_month = int(profile.idxmin())
@@ -1042,10 +1108,6 @@ def chart_del_seasonality(monthly: pd.DataFrame, *, coverage: str, fingerprint: 
     # can be judged against the year-to-year spread.
     yearly_peaks = by_ym.loc[by_ym.groupby("year")["index"].idxmax(), "month"]
     peak_wins = int((yearly_peaks == peak_month).sum())
-    covid_years = [y for y in (2020, 2021) if y in complete]
-    ex_covid = by_ym[~by_ym["year"].isin(covid_years)]
-    profile_ex = ex_covid.groupby("month")["index"].median().reindex(range(1, 13))
-
     fig, ax = new_fig()
     months = np.arange(1, 13)
     # Same encoding as the dashboard seasonality heatmap: red above the airport's
@@ -1071,7 +1133,7 @@ def chart_del_seasonality(monthly: pd.DataFrame, *, coverage: str, fingerprint: 
         f"Delhi's throughput peaks in {c.MONTH_ABBR[peak_month]} ({peak_dev:+.1f}% vs its "
         f"average month) and troughs in {c.MONTH_ABBR[trough_month]} ({trough_dev:+.1f}%)",
         f"Median monthly index of DEL domestic throughput across {len(complete)} complete "
-        f"years; 100 = that year's average month · {c.MONTH_ABBR[peak_month]} was the peak "
+        f"years ({complete[0]}–{complete[-1]}, excluding {', '.join(map(str, c.SEASONALITY_EXCLUDED_YEARS))}) · 100 = that year's average month · {c.MONTH_ABBR[peak_month]} was the peak "
         f"month in {peak_wins} of {len(complete)} years · red above average, blue below",
         "Index, 100 = average month",
     )
@@ -1083,13 +1145,15 @@ def chart_del_seasonality(monthly: pd.DataFrame, *, coverage: str, fingerprint: 
     caveat = "The incumbent's seasonality is NCR context, not a DXN forecast."
     if covid_years:
         caveat = (
-            f"All complete years enter the median; excluding {'-'.join(str(y) for y in covid_years)} the "
+            f"Including {'-'.join(str(y) for y in covid_years)} the "
             f"{c.MONTH_ABBR[peak_month]} median reads {float(profile_ex[peak_month]) - 100:+.1f}% and "
             f"{c.MONTH_ABBR[trough_month]} {float(profile_ex[trough_month]) - 100:+.1f}%. " + caveat
         )
     c.add_footer(fig, coverage=coverage, fingerprint=fingerprint, caveat=caveat)
     fig.subplots_adjust(left=0.08, right=0.95, top=0.84, bottom=0.13)
-    save(fig, "noida_del_seasonality")
+    save(
+        fig, "noida_del_seasonality", profile.rename("seasonal_index").rename_axis("month").reset_index()
+    )
     return "noida_del_seasonality"
 
 
@@ -1126,7 +1190,6 @@ def chart_up_catchment(monthly: pd.DataFrame, *, coverage: str, fingerprint: str
     }
     if len(current) < 2:
         return None
-    stale = {code: series[code].dropna().index.max() for code in series if code not in current}
     total = sum(current.values())
     prior_period = latest_global - INDEX_WINDOW_MONTHS
     prior = {
@@ -1242,7 +1305,7 @@ def chart_up_catchment(monthly: pd.DataFrame, *, coverage: str, fingerprint: str
         caveat="Proximity does not establish catchment overlap with DXN; one unpublished month voids the twelve windows spanning it; the growth label marks the largest absolute gain.",
     )
     fig.subplots_adjust(left=0.08, right=0.90, top=0.84, bottom=0.13)
-    save(fig, "noida_up_catchment")
+    save(fig, "noida_up_catchment", pd.DataFrame(series).rename_axis("month").reset_index())
     return "noida_up_catchment"
 
 
@@ -1269,9 +1332,11 @@ def chart_relief_valve(monthly: pd.DataFrame, *, coverage: str, fingerprint: str
         return None
     bom_yoy = (bom_since / bom_prior - 1) * 100
     sys_yoy = ((bom_since + nmia_vol) / bom_prior - 1) * 100
-    displaced = max(0.0, bom_prior - bom_since) / nmia_vol if nmia_vol > 0 else np.nan
     REGISTER["relief"] = dict(
-        bom_yoy=bom_yoy, sys_yoy=sys_yoy, months=n, displaced=displaced
+        bom_yoy=bom_yoy,
+        sys_yoy=sys_yoy,
+        months=n,
+        window=f"{since[0]}–{since[-1]} against {prior[0]}–{prior[-1]}",
     )
 
     start = nmia.index[0] - 12
@@ -1307,10 +1372,9 @@ def chart_relief_valve(monthly: pd.DataFrame, *, coverage: str, fingerprint: str
     )
     c.style_axis(
         ax,
-        f"Since NMIA's first published month: BOM {bom_yoy:+.1f}%, "
+        f"Since NMI's first published month: BOM {bom_yoy:+.1f}%, "
         f"the two-airport system {sys_yoy:+.1f}%",
-        f"Monthly airport passenger movements at Mumbai's airports; {n}-month window "
-        f"{window_label}",
+        f"Monthly airport passenger movements at Mumbai's airports; {n}-month window {window_label}",
         "Monthly airport passenger movements",
     )
     ax.set_ylim(0, c.clean_upper_bound(float(total.max()) * 1.15))
@@ -1327,17 +1391,16 @@ def chart_relief_valve(monthly: pd.DataFrame, *, coverage: str, fingerprint: str
         fontsize=9,
         labelcolor=c.SUBTLE,
     )
-    caveat = "Observational; system growth cannot be attributed causally to the new airport's entry."
-    if np.isfinite(displaced) and displaced > 0:
-        caveat += (
-            f" BOM's shortfall vs the prior year equals {displaced:.0%} of NMIA's "
-            "volume; no counterfactual is observable."
-        )
-    elif np.isfinite(displaced):
-        caveat += " BOM grew alongside NMIA's entry in this window."
+    caveat = (
+        "Passenger counts cannot establish switching between airports. No counterfactual is observable."
+    )
     c.add_footer(fig, coverage=coverage, fingerprint=fingerprint, caveat=caveat)
     fig.subplots_adjust(left=0.08, right=0.95, top=0.84, bottom=0.13)
-    save(fig, "noida_relief_valve")
+    save(
+        fig,
+        "noida_relief_valve",
+        pd.DataFrame({"BOM": bom_w, "combined": total}).rename_axis("month").reset_index(),
+    )
     return "noida_relief_valve"
 
 
@@ -1450,10 +1513,10 @@ def chart_hindon_lesson(monthly: pd.DataFrame, *, coverage: str, fingerprint: st
         fig,
         coverage=coverage,
         fingerprint=fingerprint,
-        caveat="DGCA data shows the step, not its cause; capacity commitments can also recede. Months with no published row appear as line gaps.",
+        caveat="Gaps mark missing months. Passenger counts cannot establish why traffic changed.",
     )
     fig.subplots_adjust(left=0.08, right=0.95, top=0.84, bottom=0.13)
-    save(fig, "noida_hindon_lesson")
+    save(fig, "noida_hindon_lesson", hdo_full.rename("passengers").rename_axis("month").reset_index())
     return "noida_hindon_lesson"
 
 
@@ -1536,7 +1599,11 @@ def chart_small_city_share(monthly: pd.DataFrame, *, coverage: str, fingerprint:
         caveat="Throughput counts each passenger at both endpoint airports; the tier bands are project-defined presentation, not an official classification.",
     )
     fig.subplots_adjust(left=0.08, right=0.95, top=0.84, bottom=0.13)
-    save(fig, "noida_small_city_share")
+    save(
+        fig,
+        "noida_small_city_share",
+        pd.DataFrame({"year": complete, "tier1_pct": tier1_shares, "beyond_pct": beyond_shares}),
+    )
     return "noida_small_city_share"
 
 
@@ -1547,63 +1614,63 @@ def chart_small_city_share(monthly: pd.DataFrame, *, coverage: str, fingerprint:
 EXHIBIT_COPY = {
     "noida_growth_pause": (
         "The market Noida enters",
-        "Every early Noida number reads against this national baseline.",
+        "National passenger totals give context for Noida’s first months of traffic.",
     ),
     "noida_supply_demand": (
         "The market Noida enters",
-        "Capacity-led and demand-led pauses have different implications for a market entrant; the two series separate them.",
+        "Compare the distance passengers travelled with the seat capacity airlines offered.",
     ),
     "noida_beyond_trunk": (
         "The market Noida enters",
-        "The realistic opportunity for a new airport is the middle market, not the metro trunk.",
+        "How much domestic traffic flies outside the busiest routes?",
     ),
     "noida_small_city_share": (
         "The market Noida enters",
-        "How much demand sits beyond the metros, and beyond the Tier-1 cities, frames what a second NCR airport can serve directly.",
+        "See how the share of traffic outside metropolitan airports has changed.",
     ),
     "noida_airline_groups": (
         "The market Noida enters",
-        "Two groups carry most of India's domestic passengers; that is the counterparty structure any new airport faces.",
+        "The airline groups use today’s membership across the full comparison period.",
     ),
     "noida_ncr_vs_mmr": (
         "The region",
-        "The capital region's depth is the structural case for a third airport.",
+        "Compare passenger movements at the airports serving Delhi and Mumbai.",
     ),
     "noida_del_vs_rest": (
         "The region",
-        "How fast the incumbent grows against the rest of the country frames the spillover case.",
+        "How did Delhi’s domestic traffic change relative to other Indian airports?",
     ),
     "noida_del_international": (
         "The region",
-        "Delhi is the international benchmark a second NCR airport gets measured against.",
+        "Delhi’s share of India’s international traffic is measured by quarter.",
     ),
     "noida_del_seasonality": (
         "The region",
-        "Slot planning starts with the shape of a Delhi year, not its size.",
+        "Compare Delhi’s typical peak and quiet months across complete years.",
     ),
     "noida_up_catchment": (
         "The region",
-        "Catchment context: the traffic Uttar Pradesh's own airports already handle.",
+        "These Uttar Pradesh airports lie outside the Delhi region.",
     ),
     "noida_delhi_menu": (
         "The region",
-        "Delhi's observable markets are the research queue for Noida's route development.",
+        "Delhi’s busiest domestic routes show which markets already have service.",
     ),
     "noida_ramp_benchmark": (
-        "The playbook",
-        "The bounding curves (scale-up, replication, flatline) frame first-24-month expectations.",
+        "New airport comparisons",
+        "Compare passenger traffic from each airport’s first published month.",
     ),
     "noida_nmia_tracker": (
-        "The playbook",
-        "Navi Mumbai is the closest live analogue; its monthly share of the Mumbai system is the leading indicator.",
+        "New airport comparisons",
+        "Track Navi Mumbai’s share of passenger traffic across both Mumbai airports.",
     ),
     "noida_relief_valve": (
-        "The playbook",
-        "Incumbent versus system is the relief-valve question; Navi Mumbai gives the first observed read.",
+        "New airport comparisons",
+        "Compare Mumbai Airport with the combined total for Mumbai and Navi Mumbai.",
     ),
     "noida_hindon_lesson": (
-        "The playbook",
-        "Ramp-ups move in steps, not with time, and the steps can reverse.",
+        "New airport comparisons",
+        "Hindon’s monthly traffic shows how quickly an early peak can change.",
     ),
 }
 
@@ -1656,39 +1723,23 @@ def register_entries(generated: list[str]) -> tuple[list[tuple[str, str]], list[
     """
     tested: list[tuple[str, str]] = []
     untestable: list[tuple[str, str]] = []
+    reason = "Airport counts cannot reveal switching or how Mumbai would have grown without Navi Mumbai."
     if "relief" in REGISTER:
         r = REGISTER["relief"]
-        cannibalized = np.isfinite(r["displaced"]) and r["displaced"] >= 0.5
-        if cannibalized:
-            verdict = f"Partly supported so far ({r['months']} published months): "
-        else:
-            verdict = f"Not supported so far ({r['months']} published months): "
-        verdict += (
-            f"BOM moved {r['bom_yoy']:+.1f}% and the two-airport system "
-            f"{r['sys_yoy']:+.1f}% against the same months a year earlier"
+        reason += (
+            f" Measured, {r['window']} ({r['months']} published months). "
+            f"BOM {c.fmt_change_pct(r['bom_yoy'] / 100)}, BOM and NMI together {c.fmt_change_pct(r['sys_yoy'] / 100)}."
         )
-        if np.isfinite(r["displaced"]):
-            verdict += f"; BOM's shortfall equals {r['displaced']:.0%} of NMIA's volume"
-        tested.append((
-            "A second airport mostly cannibalizes the incumbent.",
-            verdict + ".",
-        ))
+    untestable.append(("A second airport mostly cannibalizes the incumbent.", reason))
+    reason = "One airport's traffic cannot measure the region's demand."
     if "hindon" in REGISTER:
         h = REGISTER["hindon"]
-        broke_out = h["peak_k"] >= 5 * h["ceiling_k"]
-        verdict = "Rejected: " if broke_out else "Consistent with the data so far: "
-        verdict += (
-            f"Hindon never topped {h['ceiling_k']}K in a published month for "
-            f"{year_word(h['quiet_years'])} ({h['quiet_observed']} of "
-            f"{h['quiet_calendar']} months published), then reached "
-            f"{h['peak_k']:.0f}K in {h['peak_month']}"
+        reason += (
+            f" Hindon stayed at or below {h['ceiling_k']}K per published month for "
+            f"{year_word(h['quiet_years'])} ({h['quiet_observed']} of {h['quiet_calendar']} months observed). "
+            f"Peak {h['peak_k']:.0f}K in {h['peak_month']}. Latest {h['latest_k']:.0f}K in {h['latest_month']}."
         )
-        if h["receded"]:
-            verdict += f"; by {h['latest_month']} it was back to {h['latest_k']:.0f}K"
-        tested.append((
-            "Hindon proves the Delhi region cannot fill a second airport.",
-            verdict + ".",
-        ))
+    untestable.append(("Hindon proves the Delhi region cannot fill a second airport.", reason))
     if "small_city" in REGISTER:
         s = REGISTER["small_city"]
         delta = s["now"] - s["first"]
@@ -1711,11 +1762,13 @@ def register_entries(generated: list[str]) -> tuple[list[tuple[str, str]], list[
             verdict = "Supported by current data: "
         else:
             verdict = "Borderline: "
-        tested.append((
-            "Airlines have stopped adding domestic capacity.",
-            f"{verdict}seat-km capacity {pct_phrase(s['ask_yoy'])} in the latest 12 "
-            f"months, while passenger-km demand {pct_phrase(s['rpk_yoy'])}.",
-        ))
+        tested.append(
+            (
+                "Airlines have stopped adding domestic capacity.",
+                f"{verdict}seat-km capacity {pct_phrase(s['ask_yoy'])} over "
+                f"{s['window']}, while passenger-km demand {pct_phrase(s['rpk_yoy'])}.",
+            )
+        )
     if "duopoly" in REGISTER:
         d = REGISTER["duopoly"]
         delta = d["combined"] - d["combined_first"]
@@ -1735,13 +1788,15 @@ def register_entries(generated: list[str]) -> tuple[list[tuple[str, str]], list[
         ws = REGISTER["white_space"]
         claim = "Noida opens into empty white space no airline serves."
         if ws["n_white"] == 0:
-            tested.append((
-                claim,
-                f"Rejected: all {ws['n_candidates']} domestic airports above "
-                f"{ws['floor'] / 1e3:.0f}K annual route passenger movements already "
-                f"appear in Delhi's observed route menu ({ws['n_del_markets']} markets, "
-                f"{ws['window']}). The opportunity is served demand, not empty space.",
-            ))
+            tested.append(
+                (
+                    claim,
+                    f"Rejected: all {ws['n_candidates']} domestic airports above "
+                    f"{ws['floor'] / 1e3:.0f}K annual route passenger movements already "
+                    f"appear in Delhi's observed route menu ({ws['n_del_markets']} markets, "
+                    f"{ws['window']}).",
+                )
+            )
         else:
             code, vol = ws["top_white"]
             ratio = ws["n_white"] / ws["n_candidates"] if ws["n_candidates"] else 0
@@ -1803,13 +1858,14 @@ def write_page(generated: list[str], data_date: str | None, *, monthly: pd.DataF
             sections.append(
                 f"""      <section class="exhibit">
         <p class="standfirst">{standfirst}</p>
-        <img class="chart-img" src="charts/noida/{chart_id}.png" alt="{chart_id.replace('_', ' ')}" loading="lazy">
+        <a href="charts/noida/{chart_id}.png"><img class="chart-img" src="charts/noida/{chart_id}.png" alt="{escape(exhibits.EXHIBITS[chart_id]["alt"])}" loading="lazy"></a>
+        <details><summary>Data table</summary><a download href="{exhibits.EXHIBITS[chart_id]["table"]}">Download CSV</a></details>
       </section>"""
             )
 
     tested, untestable = register_entries(generated)
     tested_items = "\n".join(
-        f"      <li><strong>&ldquo;{claim}&rdquo;</strong> {verdict}</li>"
+        f"      <li><strong>&ldquo;{escape(claim)}&rdquo;</strong> {escape(verdict)}</li>"
         for claim, verdict in tested
     )
     sections.append(
@@ -1824,11 +1880,11 @@ def write_page(generated: list[str], data_date: str | None, *, monthly: pd.DataF
     )
     if untestable:
         untestable_items = "\n".join(
-            f"      <li><strong>&ldquo;{claim}&rdquo;</strong> {verdict}</li>"
+            f"      <li><strong>&ldquo;{escape(claim)}&rdquo;</strong> {escape(verdict)}</li>"
             for claim, verdict in untestable
         )
         sections.append(
-            f"""      <h2 class="section-rule"><span>Not yet testable</span></h2>
+            f"""      <h2 class="section-rule"><span>Not testable from published tables</span></h2>
       <section class="exhibit">
         <ul class="register">
 {untestable_items}
@@ -1836,24 +1892,18 @@ def write_page(generated: list[str], data_date: str | None, *, monthly: pd.DataF
       </section>"""
         )
     sections.append(
-        f"""      <h2 class="section-rule"><span>What this data cannot tell you</span></h2>
+        f"""      <h2 class="section-rule"><span>What the published tables do not show</span></h2>
       <section class="exhibit">
         <p class="standfirst">Limits of the source data. None of the following is observable in DGCA's
         published tables.</p>
         <ul class="register">
       {dxn_status_item(monthly)}
-      <li><strong>Airline commitments.</strong> DGCA reports flown traffic, not schedules, fleet plans, or
-      base decisions; the single biggest ramp-up driver is invisible here until it flies.</li>
-      <li><strong>True origin&ndash;destination demand.</strong> Airport rows are endpoint throughput and route rows
-      are segments; connecting itineraries cannot be separated from local demand.</li>
-      <li><strong>Fares and yields.</strong> No public Indian fare series is published at a granularity that
-      joins to these tables.</li>
-      <li><strong>Capacity ceilings.</strong> Aircraft movements, slots, and terminal limits are operator and AAI
-      data; DGCA passenger tables cannot show how full DEL's runways are.</li>
-      <li><strong>Surface catchment.</strong> Who drives to which airport is not aviation data; UP airport traffic
-      shows regional demand, not DXN's future share of it.</li>
-      <li><strong>Cargo by airport.</strong> DGCA carrier freight is airline-level; airport-wise cargo volumes are
-      published by AAI, not here.</li>
+      <li><strong>Airline commitments.</strong> These counts cover flown traffic. They exclude future schedules, fleet plans and base decisions.</li>
+      <li><strong>Local demand.</strong> A connecting itinerary contributes several segments. The tables cannot separate local and connecting passengers.</li>
+      <li><strong>Fares and yields.</strong> Revenue and ticket prices are absent.</li>
+      <li><strong>Capacity ceilings.</strong> Passenger counts cannot establish runway utilization, slot availability or terminal limits.</li>
+      <li><strong>Catchment.</strong> Passenger origins on the ground and airport switching are unknown.</li>
+      <li><strong>Cargo by airport.</strong> The published carrier table reports freight by airline.</li>
         </ul>
       </section>"""
     )
@@ -1862,53 +1912,41 @@ def write_page(generated: list[str], data_date: str | None, *, monthly: pd.DataF
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="stylesheet" href="tables.css">
+  <script defer src="tables.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Noida International Airport | india-aviation-stats</title>
   <meta name="description" content="What published DGCA data says about the market Noida International Airport (DXN) enters.">
   <meta property="og:title" content="Noida International Airport: DGCA data in charts">
   <meta property="og:image" content="https://mkubicek.github.io/india-aviation-stats/charts/noida/noida_ramp_benchmark.png">
+  <link rel="stylesheet" href="site.css">
   <style>
-    * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-    body {{
-      background: #f9f9f7;
-      color: #0b0b0b;
-      font-family: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      line-height: 1.6;
-    }}
-    .container {{ max-width: 1100px; margin: 0 auto; padding: 2.5rem 1rem 4rem; }}
-    header.mast {{ border-bottom: 2px solid #0b0b0b; padding-bottom: 1.2rem; margin-bottom: 0.6rem; }}
-    .kicker {{ font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: #2a78d6; font-weight: 600; margin-bottom: 0.6rem; }}
-    h1 {{ font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; margin-bottom: 0.6rem; }}
-    .lede {{ font-family: Georgia, "Times New Roman", serif; font-size: 1.05rem; color: #52514e; max-width: 62ch; }}
-    .meta {{ font-size: 0.8rem; color: #898781; margin-top: 0.9rem; }}
-    .meta a {{ color: #2a78d6; }}
+    .kicker {{ font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: #185ea9; font-weight: 600; margin-bottom: .65rem; }}
+    .meta {{ font-size: .9rem; margin-top: .9rem; }}
     .section-rule {{ margin: 2.8rem 0 0.4rem; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: #52514e; display: flex; align-items: center; gap: 0.9rem; }}
     .section-rule::after {{ content: ""; flex: 1; border-top: 1px solid #e1e0d9; }}
     .exhibit {{ margin-top: 1.6rem; }}
-    .standfirst {{ font-family: Georgia, "Times New Roman", serif; font-size: 0.95rem; color: #52514e; max-width: 72ch; margin-bottom: 0.7rem; }}
-    .chart-img {{ display: block; width: 100%; height: auto; background: #fcfcfb; border: 1px solid #e1e0d9; border-radius: 6px; padding: 4px; }}
-    .pending {{ border: 1px solid #e1e0d9; background: #fcfcfb; border-radius: 6px; padding: 1.1rem 1.3rem; font-size: 0.9rem; color: #52514e; }}
-    .register {{ list-style: none; max-width: 78ch; }}
+    .standfirst {{ padding: 1rem 1.25rem; }}
+    .chart-img {{ display: block; width: 100%; height: auto; }}
+    .pending {{ margin: .8rem 1.25rem; }}
+    .register {{ list-style: none; max-width: 88ch; margin: 0; padding: 0 1.25rem 1rem; }}
     .register li {{ font-size: 0.92rem; color: #52514e; padding: 0.55rem 0; border-bottom: 1px solid #e1e0d9; }}
     .register li:last-child {{ border-bottom: none; }}
     .register strong {{ color: #0b0b0b; }}
-    footer {{ margin-top: 3rem; font-size: 0.8rem; color: #898781; border-top: 1px solid #e1e0d9; padding-top: 1rem; }}
-    footer a {{ color: #2a78d6; }}
   </style>
 </head>
 <body>
-  <div class="container">
+  <nav aria-label="Main"><a href="index.html">India Aviation Stats</a><a href="explore.html">Airport explorer</a><a href="noida.html" aria-current="page">Noida</a></nav>
+  <main>
     <header class="mast">
       <p class="kicker">Noida International Airport (DXN) · DGCA data</p>
-      <h1>The market Noida enters, in charts</h1>
-      <p class="lede">The national market a new Delhi-region airport joins, the region it serves, and the
-      ramp-up playbook written by India's other dual-airport systems. Every number is computed from
-      published DGCA tables, every chart carrying its own caveat.</p>
-      <p class="meta">Delhi (DEL) data is used throughout as an observable NCR proxy; nothing here is a
-      Noida forecast. <a href="index.html">&larr; Main dashboard</a></p>
+      <h1>Noida and the Delhi region</h1>
+      <p>Compare domestic demand, Delhi’s route network and the first months of service at new airports.</p>
+      <p class="meta">Delhi (DEL) provides regional context. These comparisons cannot predict Noida’s traffic.</p>
     </header>
 {chr(10).join(sections)}
+  </main>
     <footer>
       <p>{data_line}. Charts regenerate from the published CSV tables in
       <a href="https://github.com/mkubicek/india-aviation-stats">india-aviation-stats</a>;
@@ -1917,7 +1955,6 @@ def write_page(generated: list[str], data_date: str | None, *, monthly: pd.DataF
       <a href="https://github.com/mkubicek/india-aviation-stats/blob/main/METHODOLOGY.md">methodology</a>, and
       <a href="https://github.com/mkubicek/india-aviation-stats/blob/main/docs/data-dictionary.md">data dictionary</a>.</p>
     </footer>
-  </div>
 </body>
 </html>
 """
@@ -1928,7 +1965,7 @@ def write_page(generated: list[str], data_date: str | None, *, monthly: pd.DataF
 # Metric provenance per exhibit, mirroring the dashboard manifest: the same
 # `passengers` column means different things across the three source layers.
 NOIDA_SEMANTICS = {
-    "noida_growth_pause": ("carrier_monthly", "scheduled_domestic_passengers_carried"),
+    "noida_growth_pause": ("domestic_national_monthly", "scheduled_domestic_passengers_carried"),
     "noida_supply_demand": ("carrier_monthly", "scheduled_domestic_seat_km_vs_passenger_km"),
     "noida_airline_groups": ("carrier_monthly", "scheduled_domestic_passengers_carried_share"),
     "noida_beyond_trunk": ("domestic_route_monthly", "domestic_route_segment_passengers"),
@@ -1936,7 +1973,10 @@ NOIDA_SEMANTICS = {
     "noida_small_city_share": ("airport_monthly", "domestic_airport_throughput_share"),
     "noida_ncr_vs_mmr": ("airport_monthly", "domestic_airport_throughput_arrivals_plus_departures"),
     "noida_del_vs_rest": ("airport_monthly", "domestic_airport_throughput_index"),
-    "noida_del_international": ("airport_international_quarterly", "indian_international_gateway_throughput_share"),
+    "noida_del_international": (
+        "airport_international_quarterly",
+        "indian_international_gateway_throughput_share",
+    ),
     "noida_del_seasonality": ("airport_monthly", "domestic_airport_throughput_index"),
     "noida_up_catchment": ("airport_monthly", "domestic_airport_throughput_arrivals_plus_departures"),
     "noida_ramp_benchmark": ("airport_monthly", "domestic_airport_throughput_arrivals_plus_departures"),
@@ -1948,9 +1988,11 @@ NOIDA_SEMANTICS = {
 
 def write_manifest(records: list[dict]) -> Path:
     manifest = {
+        "manifest_version": 2,
         "generated": str(date.today()),
         "charts": {
             r["id"]: {
+                **exhibits.EXHIBITS[r["id"]],
                 "file": f"charts/noida/{r['id']}.png",
                 "sha256": c.sha256_file(OUT_DIR / f"{r['id']}.png"),
                 "inputs": r["inputs"],
@@ -1970,23 +2012,27 @@ def write_manifest(records: list[dict]) -> Path:
 def main() -> None:
     print("=== Generating Noida charts ===\n", flush=True)
     monthly = c.load_domestic_monthly()
-    carrier = c.load_carrier_monthly()
+    REGISTER.clear()
+    national = c.load_national()
+    carrier = c.eligible_rows(c.load_carrier_monthly(), "carrier_monthly")
     intl = c.load_international_quarterly()
-    try:
-        routes = load_routes()
-    except Exception as exc:  # noqa: BLE001 - a malformed route table must not
-        # abort the 13 working exhibits, the manifest, or the page.
-        print(f"  Route table unreadable, skipping route exhibits: {exc}", flush=True)
-        routes = None
-
+    routes = load_routes()
+    if routes is not None:
+        routes = c.eligible_rows(routes, "domestic_route_monthly")
     monthly_cov = c.domestic_coverage(monthly)
     carrier_cov = c.carrier_domestic_coverage(carrier)
     intl_cov = c.international_coverage(intl)
-    monthly_fp = c.input_fingerprint([c.DOMESTIC_MONTHLY_PATH])
-    carrier_fp = c.input_fingerprint([c.CARRIER_MONTHLY_PATH])
+    monthly_fp = c.input_fingerprint([c.DOMESTIC_MONTHLY_PATH, c.STATUS_PATH])
+    carrier_fp = c.input_fingerprint([c.CARRIER_MONTHLY_PATH, c.STATUS_PATH])
     intl_fp = c.input_fingerprint([c.INTERNATIONAL_QUARTERLY_PATH])
-    carrier_inputs = [str(c.CARRIER_MONTHLY_PATH.relative_to(ROOT))]
-    monthly_inputs = [str(c.DOMESTIC_MONTHLY_PATH.relative_to(ROOT))]
+    carrier_inputs = [
+        str(c.CARRIER_MONTHLY_PATH.relative_to(ROOT)),
+        str(c.STATUS_PATH.relative_to(ROOT)),
+    ]
+    monthly_inputs = [
+        str(c.DOMESTIC_MONTHLY_PATH.relative_to(ROOT)),
+        str(c.STATUS_PATH.relative_to(ROOT)),
+    ]
     intl_inputs = [str(c.INTERNATIONAL_QUARTERLY_PATH.relative_to(ROOT))]
 
     records: list[dict] = []
@@ -2007,7 +2053,14 @@ def main() -> None:
             )
             print(f"  Saved: charts/noida/{result}.png", flush=True)
 
-    run(chart_growth_pause, carrier, carrier_cov, carrier_fp, carrier_inputs)
+    national_paths = [c.NATIONAL_PATH, c.STATUS_PATH]
+    run(
+        chart_growth_pause,
+        national,
+        c.carrier_domestic_coverage(national),
+        c.input_fingerprint(national_paths),
+        [str(p.relative_to(ROOT)) for p in national_paths],
+    )
     run(chart_supply_demand, carrier, carrier_cov, carrier_fp, carrier_inputs)
     run(chart_airline_groups, carrier, carrier_cov, carrier_fp, carrier_inputs)
     run(chart_small_city_share, monthly, monthly_cov, monthly_fp, monthly_inputs)
@@ -2023,8 +2076,8 @@ def main() -> None:
 
     if routes is not None:
         route_cov = f"{routes['period'].min()}..{routes['period'].max()}"
-        route_fp = c.input_fingerprint([ROUTE_MONTHLY_PATH])
-        route_inputs = [str(ROUTE_MONTHLY_PATH.relative_to(ROOT))]
+        route_fp = c.input_fingerprint([ROUTE_MONTHLY_PATH, c.STATUS_PATH])
+        route_inputs = [str(ROUTE_MONTHLY_PATH.relative_to(ROOT)), str(c.STATUS_PATH.relative_to(ROOT))]
         run(chart_beyond_trunk, routes, route_cov, route_fp, route_inputs)
         run(chart_delhi_menu, routes, route_cov, route_fp, route_inputs)
         white_space_stats(routes)
@@ -2038,11 +2091,7 @@ def main() -> None:
     page = write_page(generated, meta.get("data_date"), monthly=monthly)
     print(f"  Saved: {page.relative_to(ROOT)} ({len(generated)} exhibits)", flush=True)
     if failures:
-        # Exit 0 on purpose: the page's visible "pending" placeholder is the
-        # failure signal, and a non-zero exit would make CI discard the whole
-        # monthly data commit along with the 12+ healthy exhibits.
-        print(f"\nDone with {len(failures)} exhibit error(s): " + "; ".join(failures), flush=True)
-        return
+        raise RuntimeError("Exhibit errors: " + "; ".join(failures))
     print("\nDone.", flush=True)
 
 

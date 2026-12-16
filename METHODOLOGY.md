@@ -80,7 +80,7 @@ market-share charts, but **national domestic demand must not be computed by
 summing airport endpoints** - doing so double-counts every domestic journey
 (nationally, airport throughput ≈ 2× journeys).
 
-National domestic demand uses `carrier_monthly.csv` filtered to
+National domestic demand uses `domestic_national_monthly.csv` filtered to
 `service_type == scheduled_domestic`, which counts **passengers carried** once per
 journey. This is the source for the domestic demand pulse chart and the domestic
 dashboard cards (latest month, trailing-12-month total, and their YoY).
@@ -119,7 +119,7 @@ Source rows contain `City1`, `City2`, `PaxToCity2`, and `PaxFromCity2`.
 All source labels are mapped to canonical airports through a single **reviewed
 entity table** in `mappings.yaml` - never fuzzy matching. A label may carry a
 **validity window** (`valid_from`/`valid_to`) because a label's meaning can
-change over time: the bare `GOA` label is Dabolim (`GOI`) through 2018 and Mopa
+change over time. The domestic `GOA` label is Dabolim (`GOI`) through 2018 and Mopa
 (`GOX`) from 2023. The resolver refuses to build if a label maps to two airports
 with overlapping windows. Alternate spellings (BOMBAY→BOM) live in a flat
 `airport_aliases` map; every airport label that previously needed code-side
@@ -128,17 +128,61 @@ hardcoded fallback.
 
 ### International City-Pair Data
 
-Source rows are quarterly. Foreign counterpart cities resolve to nothing and are
-dropped; only Indian airports are kept, on a real `quarter` grain.
+Resolve both ends of a quarter with source-specific overrides. A label that
+changes identity inside a quarter needs review. Foreign endpoints are excluded.
+International `GOA` maps to Dabolim through 2023 Q2 and `GOI_GOX` from 2023 Q3.
+A combined gateway and either member cannot coexist in one quarter.
 
-### Carrier Data
+The [VTZ transfer](assumptions/VTZ-001.md) occurred within August 2026.
+Use legacy VTZ through July, VTZ_BPM for the unsplit month and BPM from
+September. The corresponding international transition is Q3. For market-share
+comparisons the three records form a single Visakhapatnam series. Site-level
+tables retain each observation separately.
 
-Domestic carrier workbooks are cleaned into a documented tidy schema (one row per
-airline × service_type × month; named metric columns; aggregate "Total" rows
-dropped). Airlines **link, not collapse**: a merged brand (Vistara) keeps its own
-series with a `succeeded_by` link, so standalone series survive.
+### Carrier data and incomplete periods
 
----
+The DGCA Total Domestic series stays separate from named airlines. The 2017
+scheduled total exceeds the available airline sum by 4,322,853. Keep the
+national totals and omit 2017 from airline-share comparisons. See
+[CARRIER-2017](assumptions/CARRIER-2017.md). Spelling variants resolve to one
+brand. Successors and predecessors keep separate histories. Distances and
+transport work retain DGCA's thousands scale, checked at each header.
+
+Retain flagged observations for inspection. Passenger non-filing notes take
+priority by source. An active carrier absent after at least 0.5% of the prior
+three months' scheduled passengers also raises a flag. Require an observed
+baseline outside the April 2020 grounding. Freight-only omissions do not
+invalidate passenger measures. The April 2020 scheduled national zero is
+documented separately. Other absent or incomplete months break rolling windows.
+Each card shows the last qualifying window and the calendar-matched comparison.
+A missing comparison or zero denominator leaves growth unavailable.
+
+A missing observation between an airport's first and last observations breaks
+its moving total. Outside that span matrices use zero for comparison purposes.
+Coverage reports both explicit zeros and missing periods. Annual totals can
+represent part of an airport's year even when the national calendar is complete.
+
+### Reproducing a release offline
+
+After `uv sync --frozen`, run these commands from the repository root.
+
+```sh
+export PYTHONPATH=scripts
+uv run python scripts/clean.py
+uv run python -m validate --assumptions --revisions
+uv run python scripts/chart.py
+uv run python scripts/noida.py
+uv run python scripts/explore.py
+```
+
+The nine CSV tables rebuild from `data/normalized/` and `mappings.yaml` without
+a raw cache. Metadata records normalized file hashes, the source manifest hash,
+mapping hash, release identifier and code revision. Processing and rendering
+dates can change. For new data run `scripts/fetch.py` first. Identical aliases
+collapse at workbook level, conflicting copies block publication, and Excel
+takes precedence over a fallback PDF. A present source replaces its entire
+snapshot. When a source is absent its prior rows and evidence survive with the
+last SHA-256 in `stale_sources`. Review stale sources before using the release.
 
 ## Airport tiers are presentation-only
 
@@ -152,7 +196,7 @@ industry-standard classifications.
 ## Charts
 
 The visible dashboard charts are generated only from the published tables in
-`data/processed/`. The domestic demand pulse uses `carrier_monthly.csv`
+`data/processed/`. The domestic demand pulse uses `domestic_national_monthly.csv`
 (passengers carried); the airport-level domestic charts use `airport_monthly.csv`
 (airport throughput); the international gateway chart uses
 `airport_international_quarterly.csv`. The script writes `charts/manifest.json`
@@ -163,7 +207,7 @@ dashboard cards.
 ### India Domestic Demand Pulse
 
 `india_domestic_demand_pulse.png` - national monthly **scheduled domestic
-passengers carried** (from `carrier_monthly.csv`) plus a trailing 12-month carried
+passengers carried** (from `domestic_national_monthly.csv`) plus a trailing 12-month carried
 total. The KPI block reports the latest month, latest month YoY, latest trailing
 12-month total, and trailing 12-month YoY. This is passengers carried (counted
 once per journey), not summed airport endpoint throughput.
@@ -202,8 +246,9 @@ selection, scope, and windows. The latest 4 quarters end at the latest
 ### Airport Seasonality Fingerprint
 
 `airport_seasonality_fingerprint.png` - airport-month **throughput** seasonality
-indexed to each airport's own average month (`100 = average month`). Only complete calendar
-years are used; airports need at least 3 complete years and 100,000 latest
+indexed to each airport's own average month (`100 = average month`). Require twelve observed months and positive annual throughput per airport-year.
+Exclude 2020 and 2021 and test sensitivity under [SEAS-001](assumptions/SEAS-001.md).
+Airports need at least 3 complete years and 100,000 latest
 trailing 12-month domestic passengers. The heatmap uses a fixed 60/100/140 color
 scale.
 
@@ -226,6 +271,9 @@ emits `validation_report.json` (machine) and `warnings.log` (human).
 | Definitional | BLOCKING | `passengers == departures + arrivals`; non-negative integers |
 | Schema conformance | BLOCKING | columns/dtypes match the data dictionary; `schema_version` present |
 | Conservation | TRIPWIRE | per month `sum(departures) == sum(arrivals)` - symmetric once every label resolves, so a failure means an unmapped city label dropped one endpoint, or a refactor broke the split |
+| `routes.endpoint_containment` | BLOCKING | Route departures and arrivals never exceed the corresponding airport counts |
+| Independent controls | BLOCKING | Compare workbook totals, journey sums, national totals, airlines, countries and gateways by period. Block duplicate controls and changes to documented signed residuals. Missing individual controls are reported as unavailable. |
+| Identity, status and deletions | BLOCKING | Require stable IDs, one reporting flag per published month and explicit reasons for removed keys |
 | Carrier value-domain | BLOCKING / ADVISORY | one row per key; load factors 0–100 and metrics ≥ 0 |
 | Load-factor precision | BLOCKING | load factors published at 3 decimals; guards against an upstream dtype change restating every airline's value |
 | Assumptions ledger | BLOCKING | re-test each `assumptions/<id>.md` falsification → HOLDS/TRIGGERED/STALE/ORPHANED |
@@ -237,9 +285,12 @@ emits `validation_report.json` (machine) and `warnings.log` (human).
 The cleanup knowledge base lives in `assumptions/` (Open Knowledge Format) and is
 re-tested by the `validate-assumptions` skill. Restated published values are
 disclosed in `data/processed/REVISIONS.md` (diffed against the last data commit).
-All five published tables are covered: passenger movements are itemised per row,
-and rows whose other columns moved (load factors, tonne-kilometres) are counted,
-so a table cannot be rewritten in a non-passenger column without the log saying so.
+Each field change, schema change and removed row is recorded in
+`data/processed/revisions.csv`. New rows are counted by table and period.
+`PYTHONPATH=scripts uv run python -m validate.revisions --backfill` rebuilds
+history from the first comparable schema at `cb5eef8` in a full Git checkout.
+Compare release counts by distinct row key. Changes below 1e-9 are ignored.
+A removal requires an exact key and reason in `scripts/validate/revisions_allowed.yaml`.
 
 The ledger's tests are **internal** - the data re-checked against itself - so the
 gate stays deterministic. Classifying a *new* label (is it a new airport, a

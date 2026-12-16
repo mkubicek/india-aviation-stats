@@ -8,9 +8,8 @@ the wrong layer.
 
 Two passenger layers matter for national totals:
 
-* **Carrier passengers carried** (``carrier_monthly.csv``) - each journey is
-  counted once, by the operating airline. This is the correct national
-  domestic-demand metric.
+* **National passengers carried** (``domestic_national_monthly.csv``) comes
+  from DGCA Total Domestic. Airline breakdowns can be incomplete.
 * **Airport endpoint throughput** (``airport_monthly.csv``) - each domestic
   journey is counted twice, once at the origin airport (a departure) and once at
   the destination airport (an arrival). Correct for airport-level analysis; it is
@@ -50,12 +49,7 @@ KNOWN_ZERO_MONTHS = (pd.Period("2020-04", freq="M"),)
 
 # Conservation tolerance: national airport throughput should be ~2× scheduled-
 # domestic passengers carried. The DGCA city-pair and carrier workbooks are
-# compiled independently, so a few historic months diverge a few percent (most
-# visibly 2017, ~4.6% → ratio ~2.09; real-data range is ~[1.99, 2.09]). This
-# ±10% band around 2× leaves headroom over that divergence - so a benign monthly
-# DGCA revision can't red CI - while still decisively catching the layer-confusion
-# class of bug (reusing throughput as carried ≈ 1.0× ratio; halving ≈ 0.5×).
-# Shared by the validation check and the regression tests so they can't drift.
+# compiled independently. The residual ledger checks exact differences.
 CONSERVATION_RATIO_BAND = (1.8, 2.2)
 
 
@@ -86,9 +80,8 @@ def domestic_airline_passengers_carried(carrier: pd.DataFrame) -> pd.Series:
     """Monthly scheduled-domestic passengers carried by airlines.
 
     Returns one value per month, indexed by a monthly ``PeriodIndex``. Each
-    passenger journey is counted once. **This is the correct national
-    domestic-demand metric** and is what national passenger-carried charts/KPIs
-    must use - never a national sum of airport endpoint throughput.
+    passenger journey is counted once. Use the separate Total Domestic
+    series for the national demand pulse because individual filings can be missing.
     """
     c = add_month_period(carrier)
     scheduled_domestic = c[c["service_type"] == SCHEDULED_DOMESTIC]
@@ -116,6 +109,10 @@ def _yoy(series: pd.Series, periods: int) -> pd.Series:
     return series / prior.where(prior != 0) - 1
 
 
+def domestic_national_passengers_carried(national):
+    return domestic_airline_passengers_carried(national)
+
+
 def domestic_demand_series(carrier: pd.DataFrame) -> DomesticDemand:
     """National domestic demand (passengers carried) and its trailing/YoY series.
 
@@ -131,7 +128,9 @@ def domestic_demand_series(carrier: pd.DataFrame) -> DomesticDemand:
     scheduled-domestic series means the upstream pipeline is broken, and the
     chart/summary callers all require a populated headline.
     """
-    national = domestic_airline_passengers_carried(carrier)
+    national = domestic_national_passengers_carried(carrier)
+    blocked = carrier.attrs.get("incomplete_periods", {})
+    national = national.mask(national.index.astype(str).isin(blocked))
     if national.empty:
         raise ValueError(
             "no scheduled_domestic carrier rows - cannot build domestic demand series"
@@ -147,19 +146,19 @@ def domestic_demand_series(carrier: pd.DataFrame) -> DomesticDemand:
     return DomesticDemand(national, t12, _yoy(national, 12), _yoy(t12, 12))
 
 
-def domestic_airport_matrix(monthly: pd.DataFrame) -> pd.DataFrame:
-    """Airport-by-month endpoint-throughput matrix for airport-level charts.
+def observed_matrix(data):
+    # Zero padding outside the observed span. Internal gaps invalidate windows.
+    col = "airport_id" if "airport_id" in data else "airport"
+    pivot = data.pivot_table(index="period", columns=col, values="passengers", aggfunc="sum")
+    if col == "airport_id":
+        keys = data.drop_duplicates(col).set_index(col).airport
+        pivot = pivot.rename(columns=keys).rename_axis(columns="airport")
+    inside = pivot.notna().cummax() & pivot.notna().iloc[::-1].cummax().iloc[::-1]
+    return pivot.where(inside, 0).sort_index()
 
-    Rows are months, columns are airports, values are endpoint throughput
-    (``departures + arrivals``). Missing cells are filled with 0.
-    """
-    m = add_month_period(monthly)
-    grouped = m.groupby(["period", "airport"], as_index=False)["passengers"].sum()
-    return (
-        grouped.pivot(index="period", columns="airport", values="passengers")
-        .fillna(0)
-        .sort_index()
-    )
+
+def domestic_airport_matrix(monthly: pd.DataFrame) -> pd.DataFrame:
+    return observed_matrix(add_month_period(monthly))
 
 
 def domestic_airport_throughput(monthly: pd.DataFrame) -> pd.Series:
@@ -175,13 +174,7 @@ def domestic_airport_throughput(monthly: pd.DataFrame) -> pd.Series:
 
 def international_gateway_matrix(quarterly: pd.DataFrame) -> pd.DataFrame:
     """Gateway-by-quarter endpoint-throughput matrix for Indian gateways."""
-    q = add_quarter_period(quarterly)
-    grouped = q.groupby(["period", "airport"], as_index=False)["passengers"].sum()
-    return (
-        grouped.pivot(index="period", columns="airport", values="passengers")
-        .fillna(0)
-        .sort_index()
-    )
+    return observed_matrix(add_quarter_period(quarterly))
 
 
 def international_gateway_throughput(quarterly: pd.DataFrame) -> pd.Series:

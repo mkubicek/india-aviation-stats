@@ -34,7 +34,7 @@ def test_resolve_airport_returns_none_for_foreign_city():
 
 def test_source_csv_points_to_direct_aviation_aggregate():
     path = source_csv("domestic/city.csv")
-    assert path.as_posix().endswith("data/raw/aviation/aggregated/domestic/city.csv")
+    assert path.as_posix().endswith("data/normalized/domestic/city.csv")
 
 
 def test_finalize_dedups_and_keeps_integer_conservation():

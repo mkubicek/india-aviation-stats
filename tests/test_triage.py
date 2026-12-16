@@ -14,12 +14,12 @@ import validate.assumptions as A
 from validate.triage import _okf_skeleton, build_worklist
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW_DOMESTIC = ROOT / "data" / "raw" / "aviation" / "aggregated" / "domestic" / "city.csv"
+RAW_DOMESTIC = ROOT / "data" / "normalized" / "domestic" / "city.csv"
 MAPPINGS = yaml.safe_load((ROOT / "mappings.yaml").read_text())
 
 requires_raw = pytest.mark.skipif(
     not RAW_DOMESTIC.exists(),
-    reason="raw DGCA data not present (gitignored; restored from cache in CI)",
+    reason="normalized DGCA snapshot missing",
 )
 
 

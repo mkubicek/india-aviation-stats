@@ -145,6 +145,10 @@ def test_domestic_airport_throughput_tracks_twice_carrier_passengers():
     assert len(common) >= 100  # the two layers really do overlap
 
     low, high = metrics.CONSERVATION_RATIO_BAND
+    zeros = common[carried.loc[common] == 0]
+    assert set(zeros) <= set(metrics.KNOWN_ZERO_MONTHS)
+    assert throughput.loc[zeros].eq(0).all()
+    common=common.difference(zeros)
     ratio = throughput.loc[common] / carried.loc[common]
     # Every overlapping month is within the conservation band around 2×.
     assert ratio.between(low, high).all(), ratio[~ratio.between(low, high)]
@@ -229,7 +233,7 @@ def test_demand_pulse_is_built_from_carrier_not_airport_layer():
     assert "domestic_demand_series" in summary_src
     # domestic_demand_series is itself carrier-sourced, with the gap-fill fix.
     helper_src = inspect.getsource(metrics.domestic_demand_series)
-    assert "domestic_airline_passengers_carried" in helper_src
+    assert "domestic_national_passengers_carried" in helper_src
 
 
 @pytest.mark.parametrize(

@@ -14,11 +14,9 @@ generated page and are never copied here, so they cannot go stale.
   the exhibits, and the verdict WORD is derived from the computed signs, so a
   refresh that flips a number flips the verdict with it. Verdicts state what
   the data shows; they never assert causes.
-- Claims that cannot be tested from currently published tables render under
-  **"Not yet testable"**, with the input they wait on. They are not silently
-  omitted, and the untestable entry is dropped the moment its test goes live.
-- A skipped exhibit drops its register entry rather than showing a stale
-  number, and renders as a visible "pending" placeholder on the page.
+- **Not testable from published tables** groups claims requiring passenger
+  switching, regional demand or a counterfactual. Measured changes retain their
+  dates. Missing exhibits show a placeholder until their inputs qualify.
 
 ## Theses (one per exhibit)
 
@@ -45,14 +43,19 @@ Metric provenance per exhibit is machine-readable in
 
 ## Claims currently in the tested register
 
-Verdicts and numbers live on the page; the claims are:
+The page reports the computed values for these claims.
 
-- "A second airport mostly cannibalizes the incumbent."
-- "Hindon proves the Delhi region cannot fill a second airport."
 - "Growth is re-concentrating into the metros."
 - "Airlines have stopped adding domestic capacity."
 - "The domestic market is fragmenting across many carriers."
 - "Noida opens into empty white space no airline serves."
+
+## Not testable from published tables
+
+- A second airport mostly cannibalizes the incumbent. Airport counts alone
+  cannot identify switching or the path Mumbai would have taken without NMI.
+- Hindon proves the Delhi region cannot fill a second airport. A single
+  airport's peak and later volume cannot measure regional demand.
 
 ## White space
 

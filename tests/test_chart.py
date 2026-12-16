@@ -52,6 +52,10 @@ def test_dashboard_summary_schema(generated_chart_artifacts):
     summary = json.loads((ROOT / "data/processed/dashboard_summary.json").read_text())
     assert set(summary) == {
         "data_date",
+        "latest_complete_month",
+        "metrics",
+        "schema_version",
+        "incomplete_periods",
         "domestic",
         "fingerprint",
         "generated_date",
@@ -240,9 +244,9 @@ def test_stable_color_is_deterministic():
 
 def test_chart_manifest_stable_for_same_inputs(generated_chart_artifacts):
     manifest = json.loads((ROOT / "charts/manifest.json").read_text())
-    monthly = pd.read_csv(ROOT / "data/processed/airport_monthly.csv")
+    monthly = chart.load_domestic_monthly()
     quarterly = pd.read_csv(ROOT / "data/processed/airport_international_quarterly.csv")
-    carrier = pd.read_csv(ROOT / "data/processed/carrier_monthly.csv")
+    carrier = chart.load_national()
     kwargs = {
         "monthly": monthly,
         "quarterly": quarterly,
@@ -254,7 +258,8 @@ def test_chart_manifest_stable_for_same_inputs(generated_chart_artifacts):
             [
                 ROOT / "data/processed/airport_monthly.csv",
                 ROOT / "data/processed/airport_international_quarterly.csv",
-                ROOT / "data/processed/carrier_monthly.csv",
+                chart.NATIONAL_PATH,
+                chart.STATUS_PATH,
             ]
         ),
     }

@@ -11,6 +11,9 @@
 airports:
   # ── Metro (>20M annual passengers) ──
   DEL:
+    id: "delhi"
+    iata: "DEL"
+    icao: "VIDP"
     name: Indira Gandhi International Airport
     city: Delhi
     state: Delhi
@@ -20,6 +23,9 @@ airports:
     opened_year: 1962
 
   BOM:
+    id: "mumbai"
+    iata: "BOM"
+    icao: "VABB"
     name: Chhatrapati Shivaji Maharaj International Airport
     city: Mumbai
     state: Maharashtra
@@ -34,6 +40,9 @@ airports:
       - label: MUMBAI MUMBAI
         valid_from: 2026-01
   BLR:
+    id: "bengaluru"
+    iata: "BLR"
+    icao: "VOBL"
     name: Kempegowda International Airport
     city: Bengaluru
     state: Karnataka
@@ -43,6 +52,9 @@ airports:
     opened_year: 2008
 
   HYD:
+    id: "hyderabad"
+    iata: "HYD"
+    icao: "VOHS"
     name: Rajiv Gandhi International Airport
     city: Hyderabad
     state: Telangana
@@ -52,6 +64,9 @@ airports:
     opened_year: 2008
 
   MAA:
+    id: "chennai"
+    iata: "MAA"
+    icao: "VOMM"
     name: Chennai International Airport
     city: Chennai
     state: Tamil Nadu
@@ -61,6 +76,9 @@ airports:
     opened_year: 1954
 
   CCU:
+    id: "kolkata"
+    iata: "CCU"
+    icao: "VECC"
     name: Netaji Subhas Chandra Bose International Airport
     city: Kolkata
     state: West Bengal
@@ -75,6 +93,9 @@ airports:
   # opened 2023-01-05). Resolved by cited research (AAI @aaigoaairport, MoCA Rajya
   # Sabha FY23-24). See assumptions/GOA-001.md. NEVER sum DABOLIM + GOA.
   GOI:
+    id: "dabolim"
+    iata: "GOI"
+    icao: "VOGO"
     name: Dabolim Airport
     city: Goa
     state: Goa
@@ -88,6 +109,9 @@ airports:
       - {label: GOA DABOLIM SOUTH GOA}           # 2026 long-form
 
   GOX:
+    id: "mopa"
+    iata: "GOX"
+    icao: "VOGA"
     name: Manohar International Airport (Mopa)
     city: Goa
     state: Goa
@@ -101,6 +125,9 @@ airports:
       - {label: GOA MOPA NORTH GOA}              # 2026 long-form
 
   COK:
+    id: "kochi"
+    iata: "COK"
+    icao: "VOCI"
     name: Cochin International Airport
     city: Kochi
     state: Kerala
@@ -110,6 +137,9 @@ airports:
     opened_year: 1999
 
   AMD:
+    id: "ahmedabad"
+    iata: "AMD"
+    icao: "VAAH"
     name: Sardar Vallabhbhai Patel International Airport
     city: Ahmedabad
     state: Gujarat
@@ -119,6 +149,9 @@ airports:
     opened_year: 1937
 
   PNQ:
+    id: "pune"
+    iata: "PNQ"
+    icao: "VAPO"
     name: Pune Airport
     city: Pune
     state: Maharashtra
@@ -128,6 +161,9 @@ airports:
     opened_year: 1961
 
   JAI:
+    id: "jaipur"
+    iata: "JAI"
+    icao: "VIJP"
     name: Jaipur International Airport
     city: Jaipur
     state: Rajasthan
@@ -137,6 +173,9 @@ airports:
     opened_year: 1949
 
   GAU:
+    id: "guwahati"
+    iata: "GAU"
+    icao: "VEGT"
     name: Lokpriya Gopinath Bordoloi International Airport
     city: Guwahati
     state: Assam
@@ -146,6 +185,9 @@ airports:
     opened_year: 1958
 
   LKO:
+    id: "lucknow"
+    iata: "LKO"
+    icao: "VILK"
     name: Chaudhary Charan Singh International Airport
     city: Lucknow
     state: Uttar Pradesh
@@ -155,6 +197,9 @@ airports:
     opened_year: 1947
 
   TRV:
+    id: "thiruvananthapuram"
+    iata: "TRV"
+    icao: "VOTV"
     name: Trivandrum International Airport
     city: Thiruvananthapuram
     state: Kerala
@@ -164,6 +209,9 @@ airports:
     opened_year: 1935
 
   IXE:
+    id: "mangaluru"
+    iata: "IXE"
+    icao: "VOML"
     name: Mangalore International Airport
     city: Mangaluru
     state: Karnataka
@@ -177,6 +225,9 @@ airports:
       - label: Mangalore International Airport
       - label: MANGALORE MANGALURU
   CCJ:
+    id: "kozhikode"
+    iata: "CCJ"
+    icao: "VOCL"
     name: Calicut International Airport
     city: Kozhikode
     state: Kerala
@@ -186,6 +237,9 @@ airports:
     opened_year: 1988
 
   SXR:
+    id: "srinagar"
+    iata: "SXR"
+    icao: "VISR"
     name: Sheikh ul-Alam International Airport
     city: Srinagar
     state: Jammu & Kashmir
@@ -195,6 +249,9 @@ airports:
     opened_year: 1946
 
   BBI:
+    id: "bhubaneswar"
+    iata: "BBI"
+    icao: "VEBS"
     name: Biju Patnaik International Airport
     city: Bhubaneswar
     state: Odisha
@@ -204,6 +261,9 @@ airports:
     opened_year: 1962
 
   IXR:
+    id: "ranchi"
+    iata: "IXR"
+    icao: "VERC"
     name: Birsa Munda Airport
     city: Ranchi
     state: Jharkhand
@@ -213,6 +273,10 @@ airports:
     opened_year: 1943
 
   VTZ:
+    id: "visakhapatnam"
+    iata: "VTZ"
+    icao: "VEVZ"
+    iata_valid_to: "2026-08-16"
     name: Visakhapatnam Airport
     city: Visakhapatnam
     state: Andhra Pradesh
@@ -222,11 +286,14 @@ airports:
     opened_year: 1948
 
     variants:
-      - label: Visakhapatnam
-      - label: Visakhapatnam Airport
-      - label: VISHAKHAPATNAM VISAKHAPATNAM
-        valid_from: 2026-01
+      - {label: Visakhapatnam, valid_to: "2026-07"}
+      - {label: Visakhapatnam Airport, valid_to: "2026-07"}
+      - {label: VIZAG, valid_to: "2026-07"}
+      - {label: VISHAKHAPATNAM VISAKHAPATNAM, valid_from: "2026-01", valid_to: "2026-07"}
   NAG:
+    id: "nagpur"
+    iata: "NAG"
+    icao: "VANP"
     name: Dr. Babasaheb Ambedkar International Airport
     city: Nagpur
     state: Maharashtra
@@ -236,6 +303,9 @@ airports:
     opened_year: 1942
 
   IDR:
+    id: "indore"
+    iata: "IDR"
+    icao: "VAID"
     name: Devi Ahilyabai Holkar Airport
     city: Indore
     state: Madhya Pradesh
@@ -245,6 +315,9 @@ airports:
     opened_year: 1943
 
   PAT:
+    id: "patna"
+    iata: "PAT"
+    icao: "VEPT"
     name: Jay Prakash Narayan International Airport
     city: Patna
     state: Bihar
@@ -255,6 +328,9 @@ airports:
 
   # ── Tier 2 (1M–5M annual passengers) ──
   IXC:
+    id: "chandigarh"
+    iata: "IXC"
+    icao: "VICG"
     name: Chandigarh International Airport
     city: Chandigarh
     state: Chandigarh
@@ -264,6 +340,9 @@ airports:
     opened_year: 1948
 
   VNS:
+    id: "varanasi"
+    iata: "VNS"
+    icao: "VEBN"
     name: Lal Bahadur Shastri International Airport
     city: Varanasi
     state: Uttar Pradesh
@@ -273,6 +352,9 @@ airports:
     opened_year: 1942
 
   IXB:
+    id: "siliguri"
+    iata: "IXB"
+    icao: "VEBD"
     name: Bagdogra Airport
     city: Siliguri
     state: West Bengal
@@ -282,6 +364,9 @@ airports:
     opened_year: 1943
 
   RPR:
+    id: "raipur"
+    iata: "RPR"
+    icao: "VERP"
     name: Swami Vivekananda Airport
     city: Raipur
     state: Chhattisgarh
@@ -291,6 +376,9 @@ airports:
     opened_year: 1943
 
   MAQ:
+    id: "kannur"
+    iata: "CNN"
+    icao: "VOKN"
     name: Kannur International Airport
     city: Kannur
     state: Kerala
@@ -300,6 +388,9 @@ airports:
     opened_year: 2018
 
   IXA:
+    id: "agartala"
+    iata: "IXA"
+    icao: "VEAT"
     name: Maharaja Bir Bikram Airport
     city: Agartala
     state: Tripura
@@ -309,6 +400,9 @@ airports:
     opened_year: 1942
 
   IMF:
+    id: "imphal"
+    iata: "IMF"
+    icao: "VEIM"
     name: Imphal Airport
     city: Imphal
     state: Manipur
@@ -318,6 +412,9 @@ airports:
     opened_year: 1947
 
   DIB:
+    id: "dibrugarh"
+    iata: "DIB"
+    icao: "VEMN"
     name: Dibrugarh Airport
     city: Dibrugarh
     state: Assam
@@ -327,6 +424,9 @@ airports:
     opened_year: 1946
 
   JLR:
+    id: "jabalpur"
+    iata: "JLR"
+    icao: "VAJB"
     name: Jabalpur Airport
     city: Jabalpur
     state: Madhya Pradesh
@@ -336,6 +436,9 @@ airports:
     opened_year: 1940
 
   UDR:
+    id: "udaipur"
+    iata: "UDR"
+    icao: "VAUD"
     name: Maharana Pratap Airport
     city: Udaipur
     state: Rajasthan
@@ -345,6 +448,9 @@ airports:
     opened_year: 1960
 
   BDQ:
+    id: "vadodara"
+    iata: "BDQ"
+    icao: "VABO"
     name: Vadodara Airport
     city: Vadodara
     state: Gujarat
@@ -354,15 +460,20 @@ airports:
     opened_year: 1942
 
   RAJ:
-    name: Rajkot Airport (Hirasar)
+    id: "rajkot"
+    iata: "RAJ"
+    icao: "VARK"
+    name: Rajkot Airport
     city: Rajkot
     state: Gujarat
     lat: 22.3092
     lon: 70.7795
     tier: tier2
-    opened_year: 2024
 
   IXJ:
+    id: "jammu"
+    iata: "IXJ"
+    icao: "VIJU"
     name: Jammu Airport
     city: Jammu
     state: Jammu & Kashmir
@@ -372,6 +483,9 @@ airports:
     opened_year: 1947
 
   DEP:
+    id: "deoghar"
+    iata: "DGH"
+    icao: "VEDO"
     name: Deoghar Airport
     city: Deoghar
     state: Jharkhand
@@ -381,6 +495,9 @@ airports:
     opened_year: 2022
 
   JDH:
+    id: "jodhpur"
+    iata: "JDH"
+    icao: "VIJO"
     name: Jodhpur Airport
     city: Jodhpur
     state: Rajasthan
@@ -390,6 +507,9 @@ airports:
     opened_year: 1942
 
   GAY:
+    id: "gaya"
+    iata: "GAY"
+    icao: "VEGY"
     name: Gaya Airport
     city: Gaya
     state: Bihar
@@ -399,6 +519,9 @@ airports:
     opened_year: 1943
 
   IXZ:
+    id: "port-blair"
+    iata: "IXZ"
+    icao: "VOPB"
     name: Veer Savarkar International Airport
     city: Port Blair
     state: Andaman & Nicobar
@@ -408,6 +531,9 @@ airports:
     opened_year: 1942
 
   ATQ:
+    id: "amritsar"
+    iata: "ATQ"
+    icao: "VIAR"
     name: Sri Guru Ram Dass Jee International Airport
     city: Amritsar
     state: Punjab
@@ -417,6 +543,9 @@ airports:
     opened_year: 1947
 
   TIR:
+    id: "tirupati"
+    iata: "TIR"
+    icao: "VOTP"
     name: Tirupati Airport
     city: Tirupati
     state: Andhra Pradesh
@@ -426,6 +555,9 @@ airports:
     opened_year: 1971
 
   CJB:
+    id: "coimbatore"
+    iata: "CJB"
+    icao: "VOCB"
     name: Coimbatore International Airport
     city: Coimbatore
     state: Tamil Nadu
@@ -435,6 +567,9 @@ airports:
     opened_year: 1936
 
   STV:
+    id: "surat"
+    iata: "STV"
+    icao: "VASU"
     name: Surat Airport
     city: Surat
     state: Gujarat
@@ -444,6 +579,9 @@ airports:
     opened_year: 1952
 
   IXS:
+    id: "silchar"
+    iata: "IXS"
+    icao: "VEKU"
     name: Silchar Airport
     city: Silchar
     state: Assam
@@ -453,6 +591,9 @@ airports:
     opened_year: 1942
 
   TRZ:
+    id: "tiruchirappalli"
+    iata: "TRZ"
+    icao: "VOTR"
     name: Tiruchirappalli International Airport
     city: Tiruchirappalli
     state: Tamil Nadu
@@ -466,6 +607,9 @@ airports:
       - label: Tiruchirappalli International Airport
       - label: TIRUCHIRAPALLY
   DED:
+    id: "dehradun"
+    iata: "DED"
+    icao: "VIDN"
     name: Jolly Grant Airport
     city: Dehradun
     state: Uttarakhand
@@ -479,6 +623,9 @@ airports:
       - label: Jolly Grant Airport
       - label: DEHRA DUN
   IXM:
+    id: "madurai"
+    iata: "IXM"
+    icao: "VOMD"
     name: Madurai Airport
     city: Madurai
     state: Tamil Nadu
@@ -488,6 +635,9 @@ airports:
     opened_year: 1956
 
   BHO:
+    id: "bhopal"
+    iata: "BHO"
+    icao: "VABP"
     name: Raja Bhoj Airport
     city: Bhopal
     state: Madhya Pradesh
@@ -498,6 +648,9 @@ airports:
 
   # ── Tier 3 (<1M annual passengers - selected) ──
   AJL:
+    id: "aizawl"
+    iata: "AJL"
+    icao: "VELP"
     name: Lengpui Airport
     city: Aizawl
     state: Mizoram
@@ -507,6 +660,9 @@ airports:
     opened_year: 1998
 
   DMU:
+    id: "dimapur"
+    iata: "DMU"
+    icao: "VEMR"
     name: Dimapur Airport
     city: Dimapur
     state: Nagaland
@@ -516,6 +672,9 @@ airports:
     opened_year: 1943
 
   JRH:
+    id: "jorhat"
+    iata: "JRH"
+    icao: "VEJT"
     name: Jorhat Airport
     city: Jorhat
     state: Assam
@@ -525,6 +684,9 @@ airports:
     opened_year: 1943
 
   HBX:
+    id: "hubli"
+    iata: "HBX"
+    icao: "VOHB"
     name: Hubli Airport
     city: Hubli
     state: Karnataka
@@ -534,6 +696,9 @@ airports:
     opened_year: 1960
 
   BEK:
+    id: "bareilly"
+    iata: "BEK"
+    icao: "VIBY"
     name: Bareilly Airport
     city: Bareilly
     state: Uttar Pradesh
@@ -543,6 +708,9 @@ airports:
     opened_year: 2021
 
   SHL:
+    id: "shillong"
+    iata: "SHL"
+    icao: "VEBI"
     name: Shillong Airport (Umroi)
     city: Shillong
     state: Meghalaya
@@ -552,6 +720,9 @@ airports:
     opened_year: 1966
 
   KNU:
+    id: "kanpur"
+    iata: "KNU"
+    icao: "VECX"
     name: Kanpur Airport
     city: Kanpur
     state: Uttar Pradesh
@@ -561,6 +732,9 @@ airports:
     opened_year: 2023
 
   AGR:
+    id: "agra"
+    iata: "AGR"
+    icao: "VIAG"
     name: Agra Airport
     city: Agra
     state: Uttar Pradesh
@@ -570,6 +744,9 @@ airports:
     opened_year: 2023
 
   PYG:
+    id: "gangtok"
+    iata: "PYG"
+    icao: "VEPY"
     name: Pakyong Airport
     city: Gangtok
     state: Sikkim
@@ -583,6 +760,9 @@ airports:
       - label: Pakyong Airport
       - label: PAKYONG
   KUU:
+    id: "kullu"
+    iata: "KUU"
+    icao: "VIBR"
     name: Kullu-Manali Airport (Bhuntar)
     city: Kullu
     state: Himachal Pradesh
@@ -592,6 +772,9 @@ airports:
     opened_year: 1988
 
   DHM:
+    id: "dharamshala"
+    iata: "DHM"
+    icao: "VIGG"
     name: Gaggal Airport
     city: Dharamshala
     state: Himachal Pradesh
@@ -606,6 +789,9 @@ airports:
       - label: Gaggal Airport
       - label: DHARAMSALA
   DXN:
+    id: "noida"
+    iata: "DXN"
+    icao: "VIND"
     name: Noida International Airport
     city: Jewar
     state: Uttar Pradesh
@@ -631,6 +817,9 @@ airports:
     ultimate_capacity: 70000000
 
   NMIA:
+    id: "navi-mumbai"
+    iata: "NMI"
+    icao: "VANM"
     name: Navi Mumbai International Airport
     city: Navi Mumbai
     state: Maharashtra
@@ -647,18 +836,33 @@ airports:
       - label: Navi Mumbai International Airport
       - label: MUMBAI NAVI MUMBAI
   BPM:
-    name: Bhogapuram International Airport
+    id: "bhogapuram"
+    iata: "VTZ"
+    icao: "VOVI"
+    iata_valid_from: "2026-08-17"
+    name: Alluri Sitarama Raju International Airport (Bhogapuram)
     city: Bhogapuram
     state: Andhra Pradesh
     lat: 18.0175
     lon: 83.4922
     tier: greenfield
-    opened_year: 2027
-    opening_date: "2027-06"
+    opened_year: 2026
+    opening_date: "2026-08"
     phase1_capacity: 6000000
     ultimate_capacity: 20000000
+    variants:
+      - Bhogapuram
+      - Bhogapuram International Airport
+      - Alluri Sitarama Raju International Airport (Bhogapuram)
+      - {label: Visakhapatnam, valid_from: "2026-09"}
+      - {label: Visakhapatnam Airport, valid_from: "2026-09"}
+      - {label: VIZAG, valid_from: "2026-09"}
+      - {label: VISHAKHAPATNAM VISAKHAPATNAM, valid_from: "2026-09"}
 
   HGI:
+    id: "itanagar"
+    iata: "HGI"
+    icao: "VEHO"
     name: Hollongi Airport (Donyi Polo)
     city: Itanagar
     state: Arunachal Pradesh
@@ -672,6 +876,9 @@ airports:
       - label: Hollongi Airport (Donyi Polo)
       - label: HOLLONGI AIRPORT ITANAGAR
   DGH:
+    id: "durgapur"
+    iata: "RDP"
+    icao: "VEDG"
     name: Durgapur Airport (Kazi Nazrul Islam)
     city: Durgapur
     state: West Bengal
@@ -681,6 +888,9 @@ airports:
     opened_year: 2022
 
   GOP:
+    id: "gorakhpur"
+    iata: "GOP"
+    icao: "VEGK"
     name: Gorakhpur Airport
     city: Gorakhpur
     state: Uttar Pradesh
@@ -690,6 +900,9 @@ airports:
     opened_year: 2023
 
   PYB:
+    id: "jeypore"
+    iata: "PYB"
+    icao: "VEJP"
     name: Jeypore Airport
     city: Jeypore
     state: Odisha
@@ -703,6 +916,9 @@ airports:
 # ─────────────────────────────────────────────────────────────
 
   GBI:
+    id: "kalaburagi"
+    iata: "GBI"
+    icao: "VOGB"
     name: Kalaburagi Airport
     city: Kalaburagi
     state: Karnataka
@@ -719,6 +935,11 @@ airports:
       # being misattributed to an airport that did not exist yet.
       - {label: GULBARGA, valid_from: "2019-01"}
   KLH:
+    id: "kolhapur"
+    iata: "KLH"
+    icao: "VAKP"
+    lat: 16.6647
+    lon: 74.2894
     name: Chhatrapati Rajaram Maharaj Airport
     city: Kolhapur
     state: Maharashtra
@@ -726,6 +947,11 @@ airports:
     variants:
       - label: KOLHAPUR
   LUH:
+    id: "sahnewal"
+    iata: "LUH"
+    icao: "VILD"
+    lat: 30.8547
+    lon: 75.9526
     name: Sahnewal Airport
     city: Ludhiana
     state: Punjab
@@ -733,6 +959,11 @@ airports:
       - label: LUDHIANA
         valid_to: 2025-12
   HWR:
+    id: "halwara"
+    iata: "HWR"
+    icao: "VIHX"
+    lat: 30.7485
+    lon: 75.6298
     name: Halwara International Airport
     city: Ludhiana
     state: Punjab
@@ -741,6 +972,11 @@ airports:
       - label: LUDHIANA
         valid_from: 2026-01
   PXN:
+    id: "purnea"
+    iata: "PXN"
+    icao: "VEPU"
+    lat: 25.7596
+    lon: 87.41
     name: Purnea Airport
     city: Purnea
     state: Bihar
@@ -749,6 +985,12 @@ airports:
       - label: PURNEA
       - label: PURNIA AIRPORT
   CDP:
+    id: "kadapa"
+    iata: "CDP"
+    icao: "VOCP"
+    state: "Andhra Pradesh"
+    lat: 14.51315
+    lon: 78.76918
     name: Kadapa Airport
     city: Kadapa (formerly Cuddapah), Andhra Pradesh
     variants:
@@ -757,6 +999,12 @@ airports:
       - label: CUDDAPAH KADAPA
         valid_from: 2026-01
   SSE:
+    id: "solapur"
+    iata: "SSE"
+    icao: "VASL"
+    state: "Maharashtra"
+    lat: 17.628
+    lon: 75.9348
     name: Solapur Airport
     city: Solapur
     variants:
@@ -764,38 +1012,79 @@ airports:
         valid_from: 2026-01
       - label: SHOLAPUR
   HSR:
+    id: "hirasar"
+    iata: "HSR"
+    icao: "VAHS"
+    state: "Gujarat"
+    lat: 22.37882
+    lon: 71.03939
     name: Rajkot International Airport (Hirasar)
     city: Rajkot
     variants:
       - label: RAJKOT INTERNATIONAL AIRPORT
       - label: HIRASAR RAJKOT
   VGA:
+    id: "vijayawada"
+    iata: "VGA"
+    icao: "VOBZ"
+    state: "Andhra Pradesh"
+    lat: 16.53001
+    lon: 80.80489
     name: Vijayawada Airport
     city: Vijayawada
     variants:
       - label: VIJAYAWADA
       - label: VIJAYWADA
   IXU:
+    id: "aurangabad"
+    iata: "IXU"
+    icao: "VAAU"
+    state: "Maharashtra"
+    lat: 19.86287
+    lon: 75.39631
     name: Chhatrapati Sambhaji Maharaj Airport
     city: Aurangabad
     variants:
       - label: AURANGABAD
   SAG:
+    id: "shirdi"
+    iata: "SAG"
+    icao: "VASD"
+    state: "Maharashtra"
+    lat: 19.68921
+    lon: 74.37365
     name: Shirdi Airport
     city: Shirdi
     variants:
       - label: SHIRDI
   RJA:
+    id: "rajamahendravaram"
+    iata: "RJA"
+    icao: "VORY"
+    state: "Andhra Pradesh"
+    lat: 17.1058
+    lon: 81.8132
     name: Rajahmundry Airport
     city: Rajamahendravaram (Rajahmundry)
     variants:
       - label: RAJAHMUNDRY
   DBR:
+    id: "darbhanga"
+    iata: "DBR"
+    icao: "VEDH"
+    state: "Bihar"
+    lat: 26.1928
+    lon: 85.9169
     name: Darbhanga Airport
     city: Darbhanga
     variants:
       - label: DARBHANGA
   IXD:
+    id: "prayagraj"
+    iata: "IXD"
+    icao: "VEAB"
+    lat: 25.4401
+    lon: 81.7339
     name: Prayagraj Airport (formerly Allahabad Airport)
     city: Prayagraj (Allahabad)
     state: Uttar Pradesh
@@ -805,37 +1094,79 @@ airports:
       - label: ALLAHABAD PRAYAGRAJ
         valid_from: 2026-01
   IXG:
+    id: "belagavi"
+    iata: "IXG"
+    icao: "VOBM"
+    state: "Karnataka"
+    lat: 15.8593
+    lon: 74.6183
     name: Belagavi Airport (Belgaum Airport / Sambra Airport)
     city: Belagavi (Belgaum)
     variants:
       - label: BELGAUM
   JRG:
+    id: "jharsuguda"
+    iata: "JRG"
+    icao: "VEJH"
+    state: "Odisha"
+    lat: 21.9135
+    lon: 84.0504
     name: Veer Surendra Sai Airport
     city: Jharsuguda
     variants:
       - label: JHARSUGUDA
   AYJ:
+    id: "ayodhya"
+    iata: "AYJ"
+    icao: "VEAY"
+    state: "Uttar Pradesh"
+    lat: 26.74774
+    lon: 82.16366
     name: Maharishi Valmiki International Airport Ayodhyadham
     city: Ayodhya
     variants:
       - label: AYODHYA INTERNATIONAL AIRPORT
       - label: AYODHYA
   TCR:
+    id: "thoothukudi"
+    iata: "TCR"
+    icao: "VOTK"
+    state: "Tamil Nadu"
+    lat: 8.72424
+    lon: 78.0258
     name: Thoothukudi Airport (Tuticorin Airport)
     city: Thoothukudi (Tuticorin)
     variants:
       - label: TUTICORIN
   GWL:
+    id: "gwalior"
+    iata: "GWL"
+    icao: "VIGR"
+    state: "Madhya Pradesh"
+    lat: 26.2933
+    lon: 78.2278
     name: Gwalior Airport (Rajmata Vijayaraje Scindia Terminal)
     city: Gwalior
     variants:
       - label: GWALIOR
   BHJ:
+    id: "bhuj"
+    iata: "BHJ"
+    icao: "VABJ"
+    state: "Gujarat"
+    lat: 23.2878
+    lon: 69.6702
     name: Bhuj Airport (Rudra Mata Airport)
     city: Bhuj
     variants:
       - label: BHUJ
   ISK:
+    id: "nashik"
+    iata: "ISK"
+    icao: "VAOZ"
+    state: "Maharashtra"
+    lat: 20.1191
+    lon: 73.9129
     name: Nashik Airport (Ozar Airport / Gandhinagar Airport)
     city: Nashik
     variants:
@@ -843,16 +1174,33 @@ airports:
       - label: NASHIK
         valid_from: 2026-01
   JSA:
+    id: "jaisalmer"
+    iata: "JSA"
+    icao: "VIJR"
+    state: "Rajasthan"
+    lat: 26.8887
+    lon: 70.865
     name: Jaisalmer Airport
     city: Jaisalmer
     variants:
       - label: JAISALMER
   JGA:
+    id: "jamnagar"
+    iata: "JGA"
+    icao: "VAJM"
+    state: "Gujarat"
+    lat: 22.4655
+    lon: 70.0126
     name: Jamnagar Airport (Civil Enclave Govardhanpur)
     city: Jamnagar
     variants:
       - label: JAMNAGAR
   HDO:
+    id: "hindon"
+    iata: "HDO"
+    icao: "VIDX"
+    lat: 28.7077
+    lon: 77.3589
     name: Hindon Airport (Civil Enclave, Hindan Air Force Station)
     city: Ghaziabad
     state: Uttar Pradesh
@@ -860,57 +1208,123 @@ airports:
       - label: HINDON AIRPORT
       - label: GHAZIABAD
   MYQ:
+    id: "mysore"
+    iata: "MYQ"
+    icao: "VOMY"
+    state: "Karnataka"
+    lat: 12.22975
+    lon: 76.65368
     name: Mysore Airport (Mandakalli Airport)
     city: Mysore (Mysuru)
     variants:
       - label: MYSORE
   NDC:
+    id: "nanded"
+    iata: "NDC"
+    icao: "VAND"
+    state: "Maharashtra"
+    lat: 19.1833
+    lon: 77.3167
     name: Nanded Airport (Shri Guru Gobind Singh Ji Airport)
     city: Nanded
     variants:
       - label: NANDED
   IXY:
+    id: "kandla"
+    iata: "IXY"
+    icao: "VAKE"
+    state: "Gujarat"
+    lat: 23.1127
+    lon: 70.1003
     name: Kandla Airport (Gandhidham Airport)
     city: Kandla / Gandhidham, Gujarat
     variants:
       - label: KANDLA
   HJR:
+    id: "khajuraho"
+    iata: "HJR"
+    icao: "VEKO"
+    state: "Madhya Pradesh"
+    lat: 24.8172
+    lon: 79.9186
     name: Khajuraho Airport
     city: Khajuraho, Madhya Pradesh
     variants:
       - label: KHAJURAHO
   AGX:
+    id: "agatti-island"
+    iata: "AGX"
+    icao: "VOAT"
+    state: "Lakshadweep"
+    lat: 10.8237
+    lon: 72.176
     name: Agatti Airport
     city: Agatti Island, Lakshadweep
     variants:
       - label: AGATTI ISLAND
   PGH:
+    id: "pantnagar"
+    iata: "PGH"
+    icao: "VIPT"
+    state: "Uttar Pradesh"
+    lat: 29.0334
+    lon: 79.4737
     name: Pantnagar Airport
     city: Pantnagar, Uttarakhand
     variants:
       - label: PANTNAGAR
   KQH:
+    id: "ajmer"
+    iata: "KQH"
+    icao: "VIKG"
+    state: "Rajasthan"
+    lat: 26.59101
+    lon: 74.81296
     name: Kishangarh Airport
     city: Ajmer / Kishangarh
     variants:
       - label: AJMER
       - label: KISHANGARH
   BHU:
+    id: "bhavnagar"
+    iata: "BHU"
+    icao: "VABV"
+    state: "Gujarat"
+    lat: 21.7522
+    lon: 72.1852
     name: Bhavnagar Airport
     city: Bhavnagar
     variants:
       - label: BHAVNAGAR
   SXV:
+    id: "salem"
+    iata: "SXV"
+    icao: "VOSM"
+    state: "Tamil Nadu"
+    lat: 11.7833
+    lon: 78.0656
     name: Salem Airport
     city: Salem
     variants:
       - label: SALEM
   JGB:
+    id: "jagdalpur"
+    iata: "JGB"
+    icao: "VEJR"
+    state: "Chhattisgarh"
+    lat: 19.0743
+    lon: 82.0368
     name: Maa Danteswari Airport
     city: Jagdalpur
     variants:
       - label: JAGDALPUR
   PNY:
+    id: "puducherry"
+    iata: "PNY"
+    icao: "VOPC"
+    state: "Pondicherry"
+    lat: 11.968
+    lon: 79.812
     name: Puducherry Airport
     city: Puducherry
     variants:
@@ -918,117 +1332,248 @@ airports:
       - label: PUDUCHERRY
       - label: PONDICHERRY PUDUCHERRY
   VDY:
+    id: "vidyanagar"
+    iata: "VDY"
+    icao: "VOJV"
+    state: "Karnataka"
+    lat: 15.17592
+    lon: 76.63303
     name: Jindal Vijayanagar Airport
     city: Vidyanagar (Toranagallu)
     variants:
       - label: VIDYANAGAR
   JLG:
+    id: "jalgaon"
+    iata: "JLG"
+    icao: "VAJL"
+    state: "Maharashtra"
+    lat: 20.96268
+    lon: 75.62749
     name: Jalgaon Airport
     city: Jalgaon, Maharashtra
     variants:
       - label: JALGAON
   AIP:
+    id: "jalandhar"
+    iata: "AIP"
+    icao: "VIAX"
+    state: "Punjab"
+    lat: 31.4338
+    lon: 75.7588
     name: Adampur Airport (Shri Guru Ravidass Maharaj Ji Airport)
     city: Jalandhar / Hoshiarpur, Punjab
     variants:
       - label: ADAMPUR
   RQY:
+    id: "shivamogga"
+    iata: "RQY"
+    icao: "VOSH"
+    state: "Karnataka"
+    lat: 13.85802
+    lon: 75.61887
     name: Shivamogga Airport (Rashtrakavi Kuvempu Airport)
     city: Shivamogga (Shimoga), Karnataka
     variants:
       - label: SHIVAMOGGA AIRPORT
       - label: SHIVAMOGGA
   BKB:
+    id: "bikaner"
+    iata: "BKB"
+    icao: "VIBK"
+    state: "Rajasthan"
+    lat: 28.0706
+    lon: 73.2072
     name: Bikaner Airport (Nal)
     city: Bikaner, Rajasthan
     variants:
       - label: BIKANER
   PBD:
+    id: "porbandar"
+    iata: "PBD"
+    icao: "VAPR"
+    state: "Gujarat"
+    lat: 21.64952
+    lon: 69.65641
     name: Porbandar Airport
     city: Porbandar
     variants:
       - label: PORBANDAR
   IXI:
+    id: "north-lakhimpur"
+    iata: "IXI"
+    icao: "VELR"
+    state: "Assam"
+    lat: 27.29568
+    lon: 94.09727
     name: Lilabari Airport (North Lakhimpur Airport)
     city: North Lakhimpur
     variants:
       - label: LILABARI
   PAB:
+    id: "bilaspur"
+    iata: "PAB"
+    icao: "VEBU"
+    state: "Chhattisgarh"
+    lat: 21.9884
+    lon: 82.111
     name: Bilasa Devi Kevat Airport
     city: Bilaspur
     variants:
       - label: BILASPUR
   KJB:
+    id: "kurnool"
+    iata: "KJB"
+    icao: "VOKU"
+    state: "Andhra Pradesh"
+    lat: 15.71629
+    lon: 78.16923
     name: Kurnool Airport (Uyyalawada Narasimha Reddy Airport / Orvakal Airport)
     city: Kurnool
     variants:
       - label: KURNOOL
   BUP:
+    id: "bathinda"
+    iata: "BUP"
+    icao: "VIBT"
+    state: "Punjab"
+    lat: 30.2701
+    lon: 74.7558
     name: Bathinda Airport (Bhatinda Airport / Bhisiana Air Force Station civil enclave)
     city: Bathinda
     variants:
       - label: BHATINDA
       - label: BATHINDA
   RUP:
+    id: "dhubri"
+    iata: "RUP"
+    icao: "VERU"
+    state: "Assam"
+    lat: 26.14187
+    lon: 89.90789
     name: Rupsi Airport
     city: Dhubri
     variants:
       - label: RUPSI
   SDW:
+    id: "malvan"
+    iata: "SDW"
+    icao: "VOSR"
+    state: "Maharashtra"
+    lat: 16.00255
+    lon: 73.52985
     name: Sindhudurg Airport (Chipi Airport)
     city: Malvan (Sindhudurg district)
     variants:
       - label: MALVAN
       - label: SINDHUDURG AIRPORT
   TEZ:
+    id: "tezpur"
+    iata: "TEZ"
+    icao: "VETZ"
+    state: "Assam"
+    lat: 26.7091
+    lon: 92.7847
     name: Tezpur Airport (Salonibari)
     city: Tezpur
     variants:
       - label: TEZPUR
   SLV:
+    id: "shimla"
+    iata: "SLV"
+    icao: "VISM"
+    state: "Himachal Pradesh"
+    lat: 31.0818
+    lon: 77.068
     name: Shimla Airport (Jubbarhatti)
     city: Shimla
     variants:
       - label: SIMLA
       - label: SHIMLA
   RRK:
+    id: "rourkela"
+    iata: "RRK"
+    icao: "VERK"
+    state: "Odisha"
+    lat: 22.25657
+    lon: 84.81519
     name: Rourkela Airport
     city: Rourkela
     variants:
       - label: ROURKELA
   TEI:
+    id: "tezu"
+    iata: "TEI"
+    icao: "VETJ"
+    state: "Arunachal Pradesh"
+    lat: 27.9412
+    lon: 96.1344
     name: Tezu Airport
     city: Tezu
     variants:
       - label: TEZU
   GDB:
+    id: "gondia"
+    iata: "GDB"
+    icao: "VAGD"
+    state: "Maharashtra"
+    lat: 21.52682
+    lon: 80.29035
     name: Gondia Airport (Birsi Airport)
     city: Gondia
     variants:
       - label: GONDIA
       - label: GONDIA AIRPORT
   IXX:
+    id: "bidar"
+    iata: "IXX"
+    icao: "VOBR"
+    state: "Karnataka"
+    lat: 17.9081
+    lon: 77.4871
     name: Bidar Airport
     city: Bidar
     variants:
       - label: BIDAR
       - label: BIDAR AIRPORT KARNATAKA
   IXP:
+    id: "pathankot"
+    iata: "IXP"
+    icao: "VIPK"
+    state: "Punjab"
+    lat: 32.23361
+    lon: 75.63444
     name: Pathankot Airport
     city: Pathankot
     variants:
       - label: PATHANKOT
   IXT:
+    id: "pasighat"
+    iata: "IXT"
+    icao: "VEPG"
+    state: "Arunachal Pradesh"
+    lat: 28.06479
+    lon: 95.33695
     name: Pasighat Airport
     city: Pasighat
     variants:
       - label: PASIGHAT
   IXK:
+    id: "keshod"
+    iata: "IXK"
+    icao: "VAKS"
+    state: "Gujarat"
+    lat: 21.3171
+    lon: 70.2704
     name: Keshod Airport
     city: Keshod
     variants:
       - label: KESHOD
   KBK:
+    id: "kushinagar"
+    iata: "KBK"
+    icao: "VEKI"
+    lat: 26.77653
+    lon: 83.88921
     name: Kushinagar International Airport
     city: Kushinagar
     state: Uttar Pradesh
@@ -1036,105 +1581,222 @@ airports:
       - label: KUSHINAGAR INTERNATIONAL AIRPORT
       - label: KUSHINAGAR
   REW:
+    id: "rewa"
+    iata: "REW"
+    icao: "VERW"
+    state: "Madhya Pradesh"
+    lat: 24.5034
+    lon: 81.2203
     name: Rewa Airport
     city: Rewa
     variants:
       - label: REWA
   NNS:
+    id: "pithoragarh"
+    iata: null
+    icao: "VIPG"
+    state: "Uttarakhand"
+    lat: 29.5936
+    lon: 80.2392
     name: Naini-Saini Airport
     city: Pithoragarh
     variants:
       - label: PITHORAGARH
   IXW:
+    id: "jamshedpur"
+    iata: "IXW"
+    icao: "VEJS"
+    state: "Jharkhand"
+    lat: 22.81371
+    lon: 86.16898
     name: Sonari Airport
     city: Jamshedpur
     variants:
       - label: JAMSHEDPUR
   COH:
+    id: "cooch-behar"
+    iata: "COH"
+    icao: "VECO"
+    state: "West Bengal"
+    lat: 26.3305
+    lon: 89.4672
     name: Cooch Behar Airport
     city: Cooch Behar
     variants:
       - label: COOCH BEHAR
   UKE:
+    id: "utkela"
+    iata: "UKE"
+    icao: "VEUK"
+    state: "Odisha"
+    lat: 20.09778
+    lon: 83.18333
     name: Utkela Airport
     city: Utkela (Kalahandi)
     variants:
       - label: UTKELA
   AVR:
+    id: "amravati"
+    iata: "AVR"
+    icao: "VAAM"
+    state: "Maharashtra"
+    lat: 20.81461
+    lon: 77.71776
     name: Amravati Airport (Belora)
     city: Amravati
     variants:
       - label: AMRAVATI
       - label: AMRAVATI AIRPORT
   HSS:
+    id: "hisar"
+    iata: "HSS"
+    icao: "VIHR"
+    state: "Haryana"
+    lat: 29.18606
+    lon: 75.74142
     name: Maharaja Agrasen Airport (Hisar)
     city: Hisar
     variants:
       - label: HISSAR
       - label: HISAR
   AHA:
+    id: "ambikapur"
+    iata: "AHA"
+    icao: "VEAP"
+    state: "Chhattisgarh"
+    lat: 22.98753
+    lon: 83.19612
     name: Maa Mahamaya Airport (Darima Airport)
     city: Ambikapur, Chhattisgarh
     variants:
       - label: AMBIKAPUR
       - label: AMBIKAPUR AIRPORT
   MDA:
+    id: "mundra"
+    iata: null
+    icao: "VAMA"
+    state: "Gujarat"
+    lat: 22.83479
+    lon: 69.76541
     name: Mundra Airport
     city: Mundra, Gujarat
     variants:
       - label: MUNDRA
   ZER:
+    id: "ziro"
+    iata: "ZER"
+    icao: "VEZO"
+    state: "Arunachal Pradesh"
+    lat: 27.5883
+    lon: 93.8281
     name: Zero Airport
     city: Ziro, Arunachal Pradesh
     variants:
       - label: ZIRO
       - label: ZERO AIRPORT
   HRH:
+    id: "aligarh"
+    iata: "HRH"
+    icao: "VIAH"
+    state: "Uttar Pradesh"
+    lat: 27.86144
+    lon: 78.1454
     name: Aligarh Airport
     city: Aligarh
     variants:
       - label: ALIGARH AIRPORT
   CWK:
+    id: "chitrakoot"
+    iata: "CWK"
+    icao: "VECT"
+    state: "Uttar Pradesh"
+    lat: 25.16769
+    lon: 80.9358
     name: Chitrakoot Airport
     city: Chitrakoot
     variants:
       - label: CHITRAKOOT AIRPORT
   AZH:
+    id: "azamgarh"
+    iata: "AZH"
+    icao: "VEAH"
+    state: "Uttar Pradesh"
+    lat: 26.15333
+    lon: 83.11833
     name: Azamgarh Airport
     city: Azamgarh
     variants:
       - label: AZAMGARH AIRPORT
   DPP:
+    id: "datia"
+    iata: "DPP"
+    icao: "VIDT"
+    state: "Madhya Pradesh"
+    lat: 25.64997
+    lon: 78.50317
     name: Datia Airport
     city: Datia
     variants:
       - label: DATIA AIRPORT
   VSV:
+    id: "shravasti"
+    iata: "VSV"
+    icao: "VISV"
+    state: "Uttar Pradesh"
+    lat: 27.49973
+    lon: 82.03293
     name: Shravasti Airport
     city: Shravasti
     variants:
       - label: SHRAVASTI AIRPORT
   MZS:
+    id: "moradabad"
+    iata: "MZS"
+    icao: "VIMB"
+    state: "Uttar Pradesh"
+    lat: 28.81746
+    lon: 78.92187
     name: Moradabad Mundha Pande Airport
     city: Moradabad
     variants:
       - label: MORADABAD AIRPORT
   name:uttarlai:
+    id: "uttarlai"
+    iata: null
+    icao: "VIUT"
+    state: "Rajasthan"
+    lat: 25.813
+    lon: 71.4823
     name: Uttarlai Air Force Station
     city: Barmer, Rajasthan
     variants:
       - label: UTTARLAI
   IXL:
+    id: "leh"
+    iata: "IXL"
+    icao: "VILH"
+    lat: 34.1359
+    lon: 77.5465
     name: Kushok Bakula Rimpochee Airport
     city: Leh
     state: Ladakh
     opened_year: 1979
   DIU:
+    id: "diu"
+    iata: "DIU"
+    icao: "VADU"
+    lat: 20.71419
+    lon: 70.92185
     name: Diu Airport
     city: Diu
     state: Dadra and Nagar Haveli and Daman and Diu
     opened_year: 1985
   NMB:
+    id: "daman"
+    iata: "NMB"
+    icao: "VADN"
+    lat: 20.4344
+    lon: 72.8432
     # The 1950s Coast Guard airstrip at Nani Daman (ICAO VADN, "Daman Coast
     # Guard Air Station" in the AAI eAIP) gained a civil terminal, branded NAMO
     # Airport, inaugurated 5 June 2026. Scheduled service began 16 July 2026
@@ -1217,25 +1879,26 @@ tier_colors:
   greenfield: "#eda100"
 
 airport_colors:
-  DEL: "#2a78d6"
-  BOM: "#eb6834"
-  BLR: "#1baf7a"
-  HYD: "#4a3aa7"
-  MAA: "#eda100"
-  CCU: "#e87ba4"
+  goa-combined: "#008300"
+  delhi: "#2a78d6"
+  mumbai: "#eb6834"
+  bengaluru: "#1baf7a"
+  hyderabad: "#4a3aa7"
+  chennai: "#eda100"
+  kolkata: "#e87ba4"
   # Recurring newcomers keep one hue across every chart and page. Pairings
   # were validated for CVD in their co-occurring sets (relief valve: BOM+NMIA
   # 29.5 dE; ramp benchmark all-pairs worst 13.0 dE). NMIA shares violet with
   # HYD, HDO shares yellow with MAA, DXN shares blue with DEL: pairs that are
   # years from co-occurring on one chart (revisit if they approach the top-12).
-  GOX: "#e34948"
-  NMIA: "#4a3aa7"
-  HDO: "#eda100"
-  DXN: "#2a78d6"
+  mopa: "#e34948"
+  navi-mumbai: "#4a3aa7"
+  hindon: "#eda100"
+  noida: "#2a78d6"
   # UP catchment exhibit entities (validated pair on the light surface with
   # the de-emphasis gray context lines):
-  LKO: "#2a78d6"
-  VNS: "#eb6834"
+  lucknow: "#2a78d6"
+  varanasi: "#eb6834"
 
 airline_colors:
   IndiGo: "#2a78d6"
@@ -1262,7 +1925,6 @@ airport_aliases:
   NEW DELHI: DEL
   TRICHY: TRZ
   TRIVANDRUM: TRV
-  VIZAG: VTZ
 
 # Declared concurrent same-airport merges: >1 source label feeding one canonical
 # in the same month. The overlap gate BLOCKS any concurrent merge not listed here.
@@ -1281,64 +1943,143 @@ concurrent_labels:
 # without erasing Vistara. Only pure spelling variants are canonicalized.
 airlines:
   Air Carnival:
+    active_from: "2016-08"
+    active_to: "2017-04"
     name: Air Carnival
   Air Costa:
+    active_from: "2015-01"
+    active_to: "2017-02"
     name: Air Costa
   Air Deccan:
+    active_from: "2017-12"
+    active_to: "2020-03"
     name: Air Deccan
   Air Heritage:
+    active_from: "2020-01"
+    active_to: "2020-03"
     name: Air Heritage
     variants:
       - label: Air Heritage
       - label: Airheritage
   Air India:
+    active_from: "2015-01"
     name: Air India
   Air India Express:
+    active_from: "2015-01"
     name: Air India Express
   Air Odisha:
+    active_from: "2018-02"
+    active_to: "2018-12"
     name: Air Odisha
   Air Pegasus:
+    active_from: "2015-05"
+    active_to: "2016-12"
     name: Air Pegasus
   Air Taxi:
+    active_from: "2021-01"
+    active_to: "2021-07"
     name: Air Taxi
   AirAsia India:
+    active_from: "2015-01"
+    active_to: "2023-12"
     name: AirAsia India
     succeeded_by: AIX Connect
   AIX Connect:
+    active_from: "2024-01"
+    active_to: "2024-09"
     name: AIX Connect
     succeeded_by: Air India Express
   Akasa Air:
+    active_from: "2022-08"
     name: Akasa Air
   Alliance Air:
+    active_from: "2015-01"
     name: Alliance Air
   Blue Dart Aviation:
+    cargo_only: true
+    active_from: "2016-01"
     name: Blue Dart Aviation
   Fly91:
+    active_from: "2024-03"
     name: Fly91
   Flybig:
+    active_from: "2021-01"
+    active_to: "2025-10"
     name: Flybig
   Go First:
+    active_from: "2015-01"
+    active_to: "2023-05"
     name: Go First
   IndiGo:
+    active_from: "2015-01"
     name: IndiGo
   India One Air:
+    active_from: "2022-10"
     name: India One Air
   Jet Airways:
+    active_from: "2015-01"
+    active_to: "2019-04"
     name: Jet Airways
   JetLite:
+    active_from: "2015-01"
+    active_to: "2019-04"
     name: JetLite
   Pawan Hans:
+    active_from: "2019-05"
+    active_to: "2021-12"
     name: Pawan Hans
   QuikJet Cargo:
+    cargo_only: true
+    active_from: "2016-05"
     name: QuikJet Cargo
   SpiceJet:
+    active_from: "2015-01"
     name: SpiceJet
   Star Air:
+    active_from: "2019-01"
     name: Star Air
   TruJet:
+    active_from: "2015-07"
+    active_to: "2022-02"
     name: TruJet
   Vistara:
+    active_from: "2015-01"
+    active_to: "2024-11"
     name: Vistara
     succeeded_by: Air India
   Zoom Air:
+    active_from: "2017-02"
+    active_to: "2018-12"
     name: Zoom Air
+
+airport_systems:
+  VTZ_BPM:
+    id: visakhapatnam-transition
+    name: Visakhapatnam and Bhogapuram (transfer period)
+    city: Visakhapatnam
+    state: Andhra Pradesh
+    members: [VTZ, BPM]
+    source: both
+    comparison_series: true
+    variants:
+      - {label: Visakhapatnam, valid_from: "2026-08", valid_to: "2026-08"}
+      - {label: Visakhapatnam Airport, valid_from: "2026-08", valid_to: "2026-08"}
+      - {label: VIZAG, valid_from: "2026-08", valid_to: "2026-08"}
+      - {label: VISHAKHAPATNAM VISAKHAPATNAM, valid_from: "2026-08", valid_to: "2026-08"}
+  GOI_GOX:
+    id: goa-combined
+    name: Goa (Dabolim and Mopa combined)
+    city: Goa
+    state: Goa
+    members: [GOI, GOX]
+    source: international
+    valid_from: "2023-07"
+
+international_labels:
+  GOA:
+    - {airport: GOI, valid_to: "2023-06"}
+    - {airport: GOI_GOX, valid_from: "2023-07"}
+  VISAKHAPATNAM:
+    - {airport: VTZ, valid_to: "2026-06"}
+    - {airport: VTZ_BPM, valid_from: "2026-07", valid_to: "2026-09"}
+    - {airport: BPM, valid_from: "2026-10"}

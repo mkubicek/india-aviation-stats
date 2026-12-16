@@ -1,8 +1,8 @@
 # India Aviation Stats
 
-A clean, continuous, openly-licensed dataset of Indian aviation passenger
-traffic - DGCA's messy public workbooks turned into tidy CSVs you can `curl` and
-trust, **with the proof that the cleaning is correct shipped alongside the data.**
+Explore passenger traffic in India using DGCA’s monthly domestic and quarterly
+international statistics. Download the underlying tables, inspect individual
+airports and review changes to earlier releases.
 
 **Live dashboard:** <https://mkubicek.github.io/india-aviation-stats/>
 
@@ -12,19 +12,24 @@ trust, **with the proof that the cleaning is correct shipped alongside the data.
 
 ## The data
 
-Four single-grain tables (three source + one derived) in [`data/processed/`](data/processed/) - full schema
-in the **[data dictionary](docs/data-dictionary.md)**:
+The nine tables in [data/processed](data/processed/) are documented in the
+[data dictionary](docs/data-dictionary.md). For national domestic demand,
+select `scheduled_domestic` from `domestic_national_monthly.csv`.
 
 | Table | Grain | Scope |
 |---|---|---|
 | `airport_monthly.csv` | airport × month | domestic - the canonical core |
 | `airport_international_quarterly.csv` | airport × quarter | international |
 | `carrier_monthly.csv` | airline × service × month | airline operating stats |
-| `airport_yearly.csv` | airport × year | **derived** from the monthly + quarterly tables |
+| `airport_yearly.csv` | airport × year × category | calendar-year totals, check entity coverage |
+| `domestic_route_monthly.csv` | directed pair × month | domestic passenger segments |
+| `domestic_national_monthly.csv` | service × month | DGCA Total Domestic |
+| `airports.csv` | airport or system | identifiers, location and observation dates |
+| `airport_coverage.csv` | entity × year × cadence | observed, missing and zero periods |
+| `reporting_status.csv` | dataset × month | completeness, reason and evidence |
 
-Each airport is **one entity** (`passengers == departures + arrivals`, integer),
-each file has **one time grain** - so you can `groupby` any way and never get a
-silently-wrong number. Stable per-file URLs to `curl` or cite:
+Use `airport_id` for joins and check `reporting_status.csv` before comparing
+periods. A stable example download URL follows.
 
 ```
 https://raw.githubusercontent.com/mkubicek/india-aviation-stats/main/data/processed/airport_monthly.csv
@@ -37,10 +42,8 @@ keys, 2-digit years, the same airport under several spellings). Every cleanup
 decision is **checkable and re-run on every refresh**, because a naive heuristic
 would silently corrupt the data:
 
-- **Goa is two airports.** Dabolim (`GOI`) and Mopa (`GOX`, opened 2023) - and
-  DGCA files Mopa's traffic under *Dabolim's* IATA code. Merging them erases an
-  airport; trusting the code mislabels one. Resolved by cited research, encoded
-  with validity windows.
+- **Goa** has two domestic airport series. International traffic is assigned to
+  Dabolim through 2023 Q2 and published as a combined Goa gateway thereafter.
 - **The overlap gate** refuses to sum two concurrent source labels into one
   airport unless a human has declared it - a new DGCA label landing on an
   existing airport reds CI until classified, never silently merges.
@@ -56,12 +59,16 @@ the non-trivial cleanup decisions.
 
 ## Dashboard
 
-**Live dashboard:** <https://mkubicek.github.io/india-aviation-stats/>
+[Overview](index.html) · [Airport explorer](explore.html) · [Noida](noida.html)
+
+For local use run `python3 -m http.server 8000 --bind 127.0.0.1` at the repository
+root and open [the local dashboard](http://127.0.0.1:8000/). Chart tables load on
+demand. The explorer fetches the directory and the selected airport only.
 
 ## Charts
 
 Generated from the published tables, no editorial overlays. National domestic
-demand uses **scheduled domestic passengers carried** (`carrier_monthly.csv`,
+demand uses **scheduled domestic passengers carried** (`domestic_national_monthly.csv`,
 counted once per journey); airport charts use **airport throughput**
 (`airport_monthly.csv`, arrivals + departures), which is the correct airport-level
 metric and is roughly twice the national passengers-carried figure. Each chart's
@@ -115,14 +122,16 @@ uv run python scripts/fetch.py     # download DGCA raw + fingerprint manifest
 uv run python scripts/clean.py     # build the canonical tables
 PYTHONPATH=scripts uv run python -m validate --assumptions --revisions
 uv run python scripts/chart.py     # static dashboard charts + JSON summary
+PYTHONPATH=scripts uv run python scripts/noida.py
+uv run python scripts/explore.py
 uv run pytest
 ```
 
-Monthly GitHub Actions refreshes the data behind the validation gate: a blocking
-failure keeps the last-good data and opens an issue instead of shipping a
-now-wrong merge. Source changes are detected via a committed fingerprint manifest
-(`data/sources_manifest.csv`); restated passenger values in all four published
-tables are disclosed in [`REVISIONS.md`](data/processed/REVISIONS.md).
+GitHub Actions runs weekly on Mondays at 08:00 UTC. A failed refresh keeps
+the previous publication and reports diagnostics in one `refresh-incident`
+issue. A healthy run closes it. [Revisions](data/processed/REVISIONS.md)
+summarize additions, deletions and restatements across all nine tables.
+For an offline rebuild, skip the fetch step and use the committed normalized inputs.
 
 DGCA publishes a month's workbooks in the last week of the following month, so
 early in a calendar month the newest month here is two months back. That is the

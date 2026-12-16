@@ -12,6 +12,10 @@ commit), so HEAD still holds the previous refresh.
 from __future__ import annotations
 
 import io
+import argparse
+import json
+import yaml
+import numpy as np
 import subprocess
 from pathlib import Path
 
@@ -22,6 +26,10 @@ PROCESSED_DIR = ROOT / "data" / "processed"
 REVISIONS_PATH = PROCESSED_DIR / "REVISIONS.md"
 
 LAYERS = {
+    "domestic_national_monthly": ["year", "month", "service_type"],
+    "airports": ["airport_id"],
+    "airport_coverage": ["year", "cadence", "airport"],
+    "reporting_status": ["period", "dataset"],
     "airport_monthly": ["year", "month", "airport"],
     "airport_international_quarterly": ["year", "quarter", "airport"],
     "carrier_monthly": ["year", "month", "airline", "service_type"],
@@ -34,11 +42,14 @@ MATERIAL_PCT = 1.0  # surface deltas above this percent prominently
 PERIOD_COLS = ("year", "month", "quarter")  # key columns that locate a row in time
 
 
-def _committed_version(rel_path: str) -> pd.DataFrame | None:
+def _committed_version(rel_path: str, ref="HEAD") -> pd.DataFrame | None:
     try:
         blob = subprocess.run(
-            ["git", "show", f"HEAD:{rel_path}"],
-            cwd=ROOT, capture_output=True, text=True, check=True,
+            ["git", "show", f"{ref}:{rel_path}"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout
     except subprocess.CalledProcessError:
         return None
@@ -47,7 +58,9 @@ def _committed_version(rel_path: str) -> pd.DataFrame | None:
     return pd.read_csv(io.StringIO(blob))
 
 
-def compute_changes(old: pd.DataFrame, new: pd.DataFrame, key: list[str]) -> list[tuple]:
+def compute_changes(
+    old: pd.DataFrame, new: pd.DataFrame, key: list[str]
+) -> list[tuple]:
     """Pure diff of passenger values keyed on ``key``: (period, entity, old, new, kind).
 
     ``period`` is the time part of the key (year/month/quarter); ``entity`` is
@@ -56,12 +69,18 @@ def compute_changes(old: pd.DataFrame, new: pd.DataFrame, key: list[str]) -> lis
     """
     period_cols = [k for k in key if k in PERIOD_COLS]
     entity_cols = [k for k in key if k not in PERIOD_COLS]
-    merged = old.merge(new, on=key, how="outer", suffixes=("_old", "_new"), indicator=True)
+    merged = old.merge(
+        new, on=key, how="outer", suffixes=("_old", "_new"), indicator=True
+    )
     merged = merged.rename(columns={"_merge": "merge_ind"})
     changes = []
     for row in merged.itertuples(index=False):
         d = row._asdict()
-        old_p, new_p, ind = d.get("passengers_old"), d.get("passengers_new"), d["merge_ind"]
+        old_p, new_p, ind = (
+            d.get("passengers_old"),
+            d.get("passengers_new"),
+            d["merge_ind"],
+        )
         period = "-".join(str(d[k]) for k in period_cols)
         entity = " ".join(str(d[k]) for k in entity_cols)
         if ind == "left_only":
@@ -73,7 +92,9 @@ def compute_changes(old: pd.DataFrame, new: pd.DataFrame, key: list[str]) -> lis
     return changes
 
 
-def count_other_column_changes(old: pd.DataFrame, new: pd.DataFrame, key: list[str]) -> int:
+def count_other_column_changes(
+    old: pd.DataFrame, new: pd.DataFrame, key: list[str]
+) -> int:
     """Rows present in both versions whose non-key, non-passenger values moved.
 
     ``compute_changes`` itemises passengers only, so a table can be rewritten
@@ -83,7 +104,8 @@ def count_other_column_changes(old: pd.DataFrame, new: pd.DataFrame, key: list[s
     rows so the log states they exist.
     """
     shared = [
-        c for c in old.columns
+        c
+        for c in old.columns
         if c in new.columns and c not in key and c != "passengers"
     ]
     if not shared:
@@ -107,8 +129,10 @@ def diff_layer(name: str, key: list[str]) -> dict:
     # invents changes in an unchanged file, so refuse rather than report fiction.
     dup = int(new.duplicated(key).sum())
     if dup:
-        raise ValueError(f"{name}: {dup} row(s) share the diff key {key}; "
-                         "the layer's key in LAYERS is wrong")
+        raise ValueError(
+            f"{name}: {dup} row(s) share the diff key {key}; "
+            "the layer's key in LAYERS is wrong"
+        )
     old = _committed_version(f"data/processed/{name}.csv")
     if old is None:
         return {"layer": name, "status": "baseline", "rows": len(new)}
@@ -120,59 +144,210 @@ def diff_layer(name: str, key: list[str]) -> dict:
     }
 
 
-def _fmt_pct(old, new) -> str:
-    if not old:
-        return " - "
-    return f"{(new - old) / old * 100:+.1f}%"
+FIELDS = [
+    "release_id",
+    "release_date",
+    "table",
+    "period",
+    "entity",
+    "column",
+    "old",
+    "new",
+    "kind",
+]
+LEDGER = PROCESSED_DIR / "revisions.csv"
+ALLOWED = Path(__file__).with_name("revisions_allowed.yaml")
 
 
-def run_revisions(write: bool = True) -> dict:
-    print("\n=== Revision log ===\n", flush=True)
-    results = [diff_layer(name, key) for name, key in LAYERS.items()]
+def natural_index(name, frame, ids):
+    df = frame.copy()
+    keys = []
+    for field in LAYERS[name]:
+        if field in ("airport", "origin", "destination"):
+            id_field = field + "_id"
+            if id_field not in df:
+                df[id_field] = df[field].map(ids).fillna(df[field])
+            field = id_field
+        keys.append(field)
+    indexed = df.set_index(keys)
+    if not indexed.index.is_unique:
+        raise ValueError(f"Non-unique {name} key {keys}")
+    return indexed
 
-    lines = ["# Revisions", "",
-             "Published values that moved since the previous data commit "
-             "(diff of the regenerated CSVs against `git HEAD`). Period · entity · "
-             "old → new. Every published table is covered; passenger changes are "
-             "itemised and movements in other columns are counted. Empty between "
-             "refreshes that change nothing.", ""]
-    total_changes = 0
-    for r in results:
-        lines.append(f"## {r['layer']}")
-        if r["status"] == "baseline":
-            lines.append(f"\nBaseline - first committed version ({r['rows']:,} rows).\n")
+
+def labels(index, keys):
+    fields = dict(zip(keys, index if isinstance(index, tuple) else (index,)))
+    period = str(fields.pop("period", fields.pop("year", "")))
+    if "month" in fields:
+        period += f"-{fields.pop('month'):02}"
+    if "quarter" in fields:
+        period += f"Q{fields.pop('quarter')}"
+    return period, " ".join(map(str, fields.values()))
+
+
+def deletion_failures(layers):
+    from .checks import _fail
+
+    allowed = yaml.safe_load(ALLOWED.read_text()) or {}
+    ids = dict(zip(layers["airports"].airport, layers["airports"].airport_id))
+    findings = []
+    for name, new in layers.items():
+        old = _committed_version(f"data/processed/{name}.csv")
+        if old is None:
             continue
-        if r["status"] == "absent":
-            lines.append("\n(not generated)\n")
+        try:
+            a, b = [natural_index(name, f, ids) for f in (old, new)]
+        except ValueError as error:
+            findings.append(_fail("revisions." + name, "BLOCKING", str(error)))
             continue
-        changes = r["changes"]
-        other = r.get("other_column_changes", 0)
-        total_changes += len(changes)
-        if not changes:
-            lines.append("\nNo passenger changes.\n" if other else "\nNo changes.\n")
-            if other:
-                lines += [f"{other:,} row(s) present in both versions changed in a "
-                          "column other than passengers.", ""]
+        removed = [
+            " ".join(labels(k, a.index.names)) for k in a.index.difference(b.index)
+        ]
+        missing = [k for k in removed if not allowed.get(name, {}).get(k)]
+        if missing:
+            findings.append(
+                _fail(
+                    "revisions." + name,
+                    "BLOCKING",
+                    f"{len(missing)} keys disappeared, including {missing[:10]}",
+                )
+            )
+    return findings
+
+
+def changes(name, old, new, ids):
+    if old is None:
+        old = new.iloc[:0]
+    for col in sorted(set(new) ^ set(old)):
+        yield (
+            "",
+            "",
+            col,
+            col if col in old else "",
+            col if col in new else "",
+            "schema",
+        )
+    a, b = [natural_index(name, f, ids) for f in (old, new)]
+    keys = a.index.names
+    for idx in a.index.difference(b.index):
+        yield *labels(idx, keys), "row", a.loc[idx].to_json(), "", "removed"
+    additions = {}
+    for idx in b.index.difference(a.index):
+        period, _ = labels(idx, keys)
+        additions[period] = additions.get(period, 0) + 1
+    for period, n in sorted(additions.items()):
+        yield period, "", "rows", "", n, "added"
+    shared = a.index.intersection(b.index)
+    if shared.empty:
+        return
+    a, b = a.loc[shared], b.loc[shared]
+    for col in a.columns.intersection(b.columns):
+        x, y = a[col], b[col]
+        if pd.api.types.is_numeric_dtype(x) and pd.api.types.is_numeric_dtype(y):
+            changed = (x - y).abs().ge(1e-9) | (x.isna() != y.isna())
+        else:
+            changed = x.fillna("").astype(str) != y.fillna("").astype(str)
+        for i in np.flatnonzero(changed):
+            yield *labels(shared[i], keys), col, x.iloc[i], y.iloc[i], "restated"
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+
+def events(ref="HEAD", snapshot=None):
+    ids = (
+        pd.read_csv(PROCESSED_DIR / "airports.csv")
+        .set_index("airport")
+        .airport_id.to_dict()
+    )
+    day = (
+        git("show", "-s", "--format=%as", snapshot)
+        if snapshot
+        else json.loads((PROCESSED_DIR / "metadata.json").read_text())["data_date"]
+    )
+    release = day + "-" + git("rev-parse", "--short=10", ref)
+    for name in LAYERS:
+        path = f"data/processed/{name}.csv"
+        new = (
+            _committed_version(path, snapshot) if snapshot else pd.read_csv(ROOT / path)
+        )
+        if new is None:
             continue
-        lines += ["", "| period | entity | old | new | Δ | kind |",
-                  "| --- | --- | --- | --- | --- | --- |"]
-        for period, entity, old_p, new_p, kind in changes[:200]:
-            op = "" if old_p is None else f"{old_p:,}"
-            np_ = "" if new_p is None else f"{new_p:,}"
-            pct = _fmt_pct(old_p, new_p) if (old_p and new_p) else " - "
-            lines.append(f"| {period} | {entity} | {op} | {np_} | {pct} | {kind} |")
-        if len(changes) > 200:
-            lines.append(f"\n…and {len(changes) - 200:,} more.")
+        old = (
+            None
+            if snapshot and snapshot.startswith("cb5eef8")
+            else _committed_version(path, ref)
+        )
+        for event in changes(name, old, new, ids):
+            yield release, day, name, *event
+
+
+def render(ledger):
+    lines = [
+        "# Published revisions",
+        "",
+        "[Every changed field and removed row](revisions.csv) is available as CSV. "
+        "Added rows are counted by period. A restatement can change several fields.",
+        "",
+    ]
+    for release, frame in ledger.groupby("release_id", sort=False):
+        lines.extend(
+            [
+                f"## {release}",
+                "",
+                "| Table | Added rows | Removed rows | Restated rows | Changed fields | Schema |",
+                "| --- | ---: | ---: | ---: | ---: | --- |",
+            ]
+        )
+        for table, part in frame.groupby("table"):
+            count = sum(int(n) for n in part[part.kind == "added"].new)
+            edited = part[part.kind == "restated"]
+            schema = ", ".join(
+                ("+" if r.new else "−") + r.column
+                for r in part[part.kind == "schema"].itertuples()
+            )
+            rows = len(edited.drop_duplicates(["period", "entity"]))
+            lines.append(
+                f"| {table} | {count:,} | {(part.kind == 'removed').sum():,} | {rows:,} | {len(edited):,} | {schema} |"
+            )
         lines.append("")
-        if other:
-            lines += [f"{other:,} row(s) present in both versions changed in a column "
-                      "other than passengers.", ""]
+    return "\n".join(lines) + "\n"
 
+
+def run_revisions(write=True, backfill=False):
+    prior = (
+        pd.read_csv(LEDGER, dtype=str, keep_default_na=False)
+        if LEDGER.exists()
+        else pd.DataFrame(columns=FIELDS)
+    )
+    rows = []
+    if backfill:
+        for commit in git(
+            "rev-list", "--reverse", "cb5eef8^..HEAD", "--", "data/processed/*.csv"
+        ).splitlines():
+            rows.extend(events(commit + "^", commit))
+    rows.extend(events())
+    fresh = pd.DataFrame(rows, columns=FIELDS).fillna("").astype(str)
+    # Replace the working release, including when a trial change was reverted.
+    day = json.loads((PROCESSED_DIR / "metadata.json").read_text())["data_date"]
+    pending = day + "-" + git("rev-parse", "--short=10", "HEAD")
+    ledger = pd.concat([prior[prior.release_id != pending], fresh], ignore_index=True)
+    ledger = ledger.drop_duplicates(
+        ["release_id", "table", "period", "entity", "column"], keep="last"
+    )
+    ledger = ledger.sort_values(
+        ["release_id", "table", "period", "entity", "column"],
+        ascending=[False, True, True, True, True],
+    )
     if write:
-        REVISIONS_PATH.write_text("\n".join(lines) + "\n")
-    print(f"  {total_changes} changed value(s) across {len(results)} table(s)")
-    return {"total_changes": total_changes, "layers": results}
+        ledger.to_csv(LEDGER, index=False)
+        REVISIONS_PATH.write_text(render(ledger))
+    print(f"Revision log has {len(ledger):,} entries")
+    return ledger
 
 
 if __name__ == "__main__":
-    run_revisions()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--backfill", action="store_true")
+    run_revisions(backfill=parser.parse_args().backfill)

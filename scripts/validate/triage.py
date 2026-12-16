@@ -29,7 +29,7 @@ from .overlap import UNMAPPED_PAX_THRESHOLD, _read_domestic_rows
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 PROCESSED_DIR = ROOT / "data" / "processed"
-RAW_DOMESTIC = ROOT / "data" / "raw" / "aviation" / "aggregated" / "domestic" / "city.csv"
+RAW_DOMESTIC = ROOT / "data" / "normalized" / "domestic" / "city.csv"
 TRIAGE_PATH = PROCESSED_DIR / "triage_queue.json"
 
 

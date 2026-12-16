@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Publication changes
+
+- National demand now uses DGCA Total Domestic. The dashboard dates each
+  comparison and flags incomplete filings. A new airport explorer includes
+  directional route downloads and quarterly gateway traffic.
+- Airport and annual schemas v3 and route and gateway schemas v2 retain legacy
+  keys and add stable identifiers. Check GOA-INTL and VTZ-001 for reattributions.
+  Carrier v2 labels the five distance metrics in thousands.
+- Normalized source snapshots allow offline rebuilds. Per-period controls,
+  deletion checks, cumulative revisions and refresh diagnostics document
+  publication decisions. Both chart collections include accessible data tables.
+
+
 ### Fixed
 
 - Every float column of `carrier_monthly.csv` is published at one fixed

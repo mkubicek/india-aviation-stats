@@ -6,7 +6,7 @@ here. For data definitions see [METHODOLOGY.md](METHODOLOGY.md).
 ## Pipeline
 
 ```
-fetch.py → normalize.py → clean.py → validate/ → chart.py
+fetch.py → normalize.py → clean.py → validate/ → chart.py → noida.py → explore.py
 ```
 
 1. **fetch.py**: Download DGCA workbooks + refresh `sources_manifest.csv`
@@ -15,7 +15,7 @@ fetch.py → normalize.py → clean.py → validate/ → chart.py
 4. **validate/**: `python -m validate [--assumptions --revisions]`: blocking gate
    (overlap, cadence, schema, definitional) + assumptions ledger + reverse gate +
    revision log → `validation_report.json`, `DATA_QUALITY.md`, `REVISIONS.md`
-5. **chart.py**: Static dashboard charts + summary/manifest JSON → `charts/`
+5. **chart.py**, **noida.py** and **explore.py** generate the pages, exhibits, tables and airport files.
 
 Each step is idempotent and re-runnable. Run validate with `PYTHONPATH=scripts`.
 
@@ -35,7 +35,7 @@ Each step is idempotent and re-runnable. Run validate with `PYTHONPATH=scripts`.
   requires both endpoints. Validation asserts route endpoints never exceed
   airport endpoints
 - Every non-trivial cleanup decision is a falsifiable `assumptions/<id>.md` file
-- Raw data is gitignored; only processed CSVs and charts are committed
+- Raw workbooks are gitignored. Commit normalized source snapshots, processed tables, revisions, charts and explorer files.
 - IATA codes uppercase (DEL, BOM); airport names title case; airline names as
   branded (IndiGo, not INDIGO); financial years as "FY2024-25"
 
@@ -81,13 +81,13 @@ chart with data that isn't there.
 The optional `airport_passenger_race.gif` is generated only with
 `uv run python scripts/chart.py --include-gifs`.
 
-Domestic charts source `airport_monthly.csv`; the international gateway chart
+National demand uses scheduled `domestic_national_monthly.csv`. Apply `reporting_status.csv` before rolling or comparing windows. Airport charts use `airport_monthly.csv`. The international gateway chart
 sources `airport_international_quarterly.csv`. Do not mix monthly and quarterly
 cadences in one chart.
 
 **Light "manager" theme:** surface `#fcfcfb`, ink `#0b0b0b`, secondary
 `#52514e`, muted `#898781`, grid `#e1e0d9` (solid hairline, never dashed),
-baseline `#c3c2b7`. The page chrome (`index.html`, `noida.html`) uses the same
+baseline `#c3c2b7`. The page chrome (`index.html`, `noida.html`, `explore.html`) uses the same
 tokens on ground `#f9f9f7`.
 
 **Takeaway convention:** the title states the computed finding in one sentence
@@ -159,8 +159,11 @@ labels never clipped.
 - **Cache:** raw data as `data/raw.tar.zst`, restored and re-saved by the weekly
   `update.yml` run itself. A miss only costs download time, not correctness
 - **Soft timeout:** `DOWNLOAD_TIMEOUT=600` stops new downloads before job timeout
-- **Stale-data governance:** a blocking validation failure keeps the last-good
-  published data and opens a `data-quality` issue rather than shipping a bad merge
+- A failed stage or soft timeout keeps the last good release. CI uploads diagnostics
+  and maintains one `refresh-incident` issue through recovery.
+- Use `airport_id` for identity. Keep legacy keys stable, use period-valid IATA
+  labels and disclose combined gateways. Each static chart ships measured text,
+  descriptive alt text and a downloadable data table.
 
 ## Red Queen Review Loop
 

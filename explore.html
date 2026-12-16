@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Airport explorer · India Aviation Stats</title>
+    <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="tables.css" />
+    <script defer src="tables.js"></script>
+    <script defer src="explore.js"></script>
+  </head>
+  <body>
+    <nav aria-label="Main">
+      <a href="index.html">India Aviation Stats</a
+      ><a aria-current="page" href="explore.html">Airport explorer</a
+      ><a href="noida.html">Noida</a>
+    </nav>
+    <main>
+      <header>
+        <h1>Airport explorer</h1>
+        <p>
+          Find an airport by name, city or code. Compare traffic and see where
+          passengers travelled.
+        </p>
+      </header>
+      <div class="row controls">
+        <div class="search">
+          <label for="search">Airport or gateway</label
+          ><input
+            type="search"
+            placeholder="Try Goa, BOM or Kannur"
+            id="search"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="choices"
+            autocomplete="off"
+          />
+          <div
+            id="choices"
+            role="listbox"
+            aria-label="Matching airports"
+            hidden
+          ></div>
+        </div>
+        <div>
+          <label for="from">From</label><input type="month" id="from" />
+        </div>
+        <div><label for="to">Through</label><input type="month" id="to" /></div>
+        <button id="latest">Last 12 complete months</button>
+        <button id="all">All dates</button>
+      </div>
+      <p id="feedback" class="notice" role="status">
+        Loading airport directory…
+      </p>
+      <div id="results"></div>
+      <noscript
+        >Enable JavaScript to search or
+        <a href="data/processed/airports.csv">download the airport directory</a
+        >.</noscript
+      >
+    </main>
+    <footer>
+      DGCA public statistics<a href="data/processed/airport_coverage.csv"
+        >Coverage CSV</a
+      ><a href="data/processed/domestic_route_monthly.csv"
+        >All domestic routes</a
+      ><a
+        href="https://github.com/mkubicek/india-aviation-stats/blob/main/docs/data-dictionary.md"
+        >Data dictionary</a
+      >
+    </footer>
+  </body>
+</html>

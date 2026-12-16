@@ -23,15 +23,15 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import numpy as np
 import pandas as pd
+import exhibits
+from exhibits import fit_text as fit_text
 import yaml
 from PIL import Image
 
 from metrics import (
     add_month_period,
     add_quarter_period,
-    domestic_airline_passengers_carried,
     domestic_airport_matrix,
-    domestic_airport_throughput,
     domestic_demand_series,
     international_gateway_matrix,
     international_gateway_throughput,
@@ -121,6 +121,7 @@ INTERNATIONAL_SHARE_WINDOW_QUARTERS = 4
 INTERNATIONAL_SHARE_MIN_TRAFFIC = 50_000
 INTERNATIONAL_SHARE_TOP_N = 8
 
+SEASONALITY_EXCLUDED_YEARS = (2020, 2021)
 SEASONALITY_MIN_COMPLETE_YEARS = 3
 SEASONALITY_MIN_LATEST_T12 = 100_000
 SEASONALITY_MAX_AIRPORTS = 60
@@ -133,7 +134,7 @@ PASSENGER_RACE_LAST_FRAME_MS = 3000
 
 plt.rcParams.update(
     {
-        "font.family": ["Helvetica Neue", "Arial", "DejaVu Sans"],
+        "font.family": ["DejaVu Sans"],
         "figure.dpi": DPI,
         "savefig.dpi": DPI,
         "axes.unicode_minus": False,
@@ -155,7 +156,37 @@ def load_mappings() -> dict:
 
 
 MAPPINGS = load_mappings()
-AIRPORT_COLORS = MAPPINGS.get("airport_colors", {}) or {}
+ENTITIES = MAPPINGS["airports"] | MAPPINGS["airport_systems"]
+AIRPORT_COLORS = {
+    key: MAPPINGS["airport_colors"][info["id"]]
+    for key, info in ENTITIES.items()
+    if info["id"] in MAPPINGS["airport_colors"]
+}
+NATIONAL_PATH = PROCESSED_DIR / "domestic_national_monthly.csv"
+STATUS_PATH = PROCESSED_DIR / "reporting_status.csv"
+
+
+def display_code(key):
+    info = ENTITIES.get(key, {})
+    if key in MAPPINGS["airport_systems"]:
+        return info["city"] + " (both airports)"
+    return (
+        info.get("iata") if info.get("iata") and not info.get("iata_valid_to") else info.get("name", key)
+    )
+
+
+def load_national():
+    result = pd.read_csv(NATIONAL_PATH)
+    status = pd.read_csv(STATUS_PATH)
+    flags = status[(status.dataset == NATIONAL_PATH.stem) & (status.status != "complete")]
+    result.attrs["incomplete_periods"] = dict(zip(flags.period, flags.reason))
+    return result
+
+
+def eligible_rows(frame, dataset):
+    status = pd.read_csv(STATUS_PATH)
+    blocked = status[(status.dataset == dataset) & (status.status != "complete")].period
+    return frame[~add_month_period(frame).period.astype(str).isin(blocked)].copy()
 
 
 def repo_url() -> str:
@@ -204,7 +235,7 @@ def input_fingerprint(paths: list[Path]) -> str:
 
 
 def load_domestic_monthly() -> pd.DataFrame:
-    return pd.read_csv(DOMESTIC_MONTHLY_PATH)
+    return eligible_rows(pd.read_csv(DOMESTIC_MONTHLY_PATH), "airport_monthly")
 
 
 def load_international_quarterly() -> pd.DataFrame:
@@ -228,8 +259,9 @@ def international_coverage(quarterly: pd.DataFrame) -> str:
 
 
 def carrier_domestic_coverage(carrier: pd.DataFrame) -> str:
-    national = domestic_airline_passengers_carried(carrier)
-    return f"{national.index.min()}..{national.index.max()}"
+    national = domestic_demand_series(carrier).national
+    end = national.last_valid_index()
+    return f"{national.index.min()}..{end}"
 
 
 def add_footer(
@@ -332,19 +364,22 @@ def stable_color(key: str) -> str:
     explicit = AIRPORT_COLORS.get(key)
     if explicit:
         return explicit
-    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
+    digest = hashlib.sha256(ENTITIES.get(key, {}).get("id", key).encode("utf-8")).hexdigest()
     return FALLBACK_COLORS[int(digest[:8], 16) % len(FALLBACK_COLORS)]
 
 
 def airport_label(iata: str) -> str:
     info = MAPPINGS.get("airports", {}).get(iata, {}) or {}
     city = info.get("city")
-    return f"{iata} ({city})" if city else iata
+    if not info.get("iata") or info.get("iata_valid_to"):
+        return display_code(iata)
+    return f"{display_code(iata)} ({city})" if city else display_code(iata)
 
 
-def save_chart(fig: plt.Figure, chart_id: str) -> Path:
+def save_chart(fig: plt.Figure, chart_id: str, table) -> Path:
     CHARTS_DIR.mkdir(parents=True, exist_ok=True)
     path = CHARTS_DIR / f"{chart_id}.png"
+    exhibits.export(fig, path, table)
     fig.savefig(
         path,
         dpi=DPI,
@@ -455,6 +490,20 @@ def complete_share_window_periods(
     return latest_periods, previous_periods
 
 
+def comparison_series(pivot):
+    """Keep a transferred market comparable on either side of a site change."""
+    pivot = pivot.copy()
+    for key, system in MAPPINGS["airport_systems"].items():
+        if not system.get("comparison_series"):
+            continue
+        cols = [k for k in [key, *system["members"]] if k in pivot]
+        if cols:
+            combined = pivot[cols].sum(axis=1, min_count=len(cols))
+            pivot = pivot.drop(columns=cols)
+            pivot[key] = combined
+    return pivot
+
+
 def market_share_movers(
     pivot: pd.DataFrame,
     *,
@@ -466,10 +515,10 @@ def market_share_movers(
         pivot.index,
         window=window,
     )
-    latest_airport = pivot.loc[latest_periods].sum(axis=0)
-    previous_airport = pivot.loc[previous_periods].sum(axis=0)
-    latest_share = latest_airport / latest_airport.sum()
-    previous_share = previous_airport / previous_airport.sum()
+    latest_airport = pivot.loc[latest_periods].sum(axis=0, min_count=window)
+    previous_airport = pivot.loc[previous_periods].sum(axis=0, min_count=window)
+    latest_share = latest_airport / pivot.loc[latest_periods].sum().sum()
+    previous_share = previous_airport / pivot.loc[previous_periods].sum().sum()
     delta_pp = (latest_share - previous_share) * 100
 
     df = pd.DataFrame(
@@ -483,7 +532,7 @@ def market_share_movers(
     eligible = (df["latest_passengers"] >= min_traffic) | (
         df["previous_passengers"] >= min_traffic
     )
-    eligible_df = df[eligible].copy()
+    eligible_df = df[eligible & df.delta_pp.notna()].copy()
     gainers = eligible_df.sort_values(
         ["delta_pp", "airport"],
         ascending=[False, True],
@@ -555,6 +604,8 @@ def newcomer_airport_ramps(
     records: list[dict] = []
 
     for airport in sorted(first_seen.index):
+        if airport in MAPPINGS["airport_systems"]:
+            continue
         first = first_seen.loc[airport]
         if first < dataset_start + left_censor_buffer_months:
             continue
@@ -618,12 +669,16 @@ def seasonality_fingerprint_matrix(
     min_complete_years: int = SEASONALITY_MIN_COMPLETE_YEARS,
     min_latest_t12: int = SEASONALITY_MIN_LATEST_T12,
     max_airports: int = SEASONALITY_MAX_AIRPORTS,
+    excluded_years=SEASONALITY_EXCLUDED_YEARS,
 ) -> pd.DataFrame:
-    complete_years = complete_calendar_years(monthly)
-    if not complete_years:
+    by_year = monthly.groupby(["airport", "year"])
+    complete = monthly[
+        (by_year.month.transform("nunique") == 12)
+        & (by_year.passengers.transform("sum") > 0)
+        & ~monthly.year.isin(excluded_years)
+    ].copy()
+    if complete.empty:
         return pd.DataFrame(columns=range(1, 13))
-
-    complete = monthly[monthly["year"].isin(complete_years)].copy()
     complete_year_count = complete.groupby("airport")["year"].nunique()
     t12 = complete_rolling_sum(domestic_airport_month_matrix(monthly), 12)
     if t12.empty:
@@ -669,7 +724,9 @@ def seasonality_fingerprint_matrix(
         .mean()
         .unstack("month")
     )
-    return fingerprint.reindex(index=selected, columns=range(1, 13))
+    result = fingerprint.reindex(index=selected, columns=range(1, 13))
+    result.attrs.update(eligible=len(eligible), first=complete.year.min(), last=complete.year.max())
+    return result
 
 
 def chart_india_domestic_demand_pulse(
@@ -679,21 +736,22 @@ def chart_india_domestic_demand_pulse(
     fingerprint: str,
 ) -> Path:
     # National domestic demand is passengers carried (counted once per journey),
-    # sourced from the carrier table, NOT a national sum of airport endpoint
-    # throughput, which double-counts every domestic journey. See metrics.py.
+    # sourced from DGCA Total Domestic. See metrics.py.
     national, t12, monthly_yoy, t12_yoy = domestic_demand_series(carrier)
 
-    latest_period = national.index.max()
-    latest_month_carried = float(national.loc[latest_period])
-    latest_month_yoy = float(monthly_yoy.loc[latest_period] * 100)
-    latest_t12 = float(t12.dropna().iloc[-1]) if not t12.dropna().empty else np.nan
-    latest_t12_yoy = (
-        float(t12_yoy.dropna().iloc[-1] * 100) if not t12_yoy.dropna().empty else np.nan
-    )
-
-    x = national.index.to_timestamp()
+    latest_period = national.last_valid_index()
+    if latest_period is None:
+        raise ValueError("No complete national reporting months")
+    latest_month_carried = national.loc[latest_period]
+    latest_month_yoy = monthly_yoy.loc[latest_period]
+    end = t12.last_valid_index()
+    if end is None:
+        raise ValueError("No complete 12-month national window")
+    latest_t12, latest_t12_yoy = t12.loc[end], t12_yoy.loc[end]
+    excluded = [p for p in carrier.attrs.get("incomplete_periods", {}) if p > str(end)]
+    notice = f" · incomplete {', '.join(excluded)} excluded" if excluded else ""
     fig, ax = plt.subplots(figsize=FIGSIZE_WIDE, facecolor=BG)
-    t12_clean = t12.dropna()
+    t12_clean = t12.loc[t12.first_valid_index() : end]
     tx = t12_clean.index.to_timestamp()
     ax.plot(
         tx,
@@ -719,22 +777,22 @@ def chart_india_domestic_demand_pulse(
         ax,
         "India domestic demand: "
         f"{fmt_optional_millions(latest_t12)} passengers carried in 12 months "
-        f"({fmt_optional_pct(latest_t12_yoy)} year-on-year)",
+        f"({fmt_change_pct(latest_t12_yoy)} year-on-year)",
         "Scheduled domestic passengers carried, trailing 12-month total"
-        ", counted once per journey, not airport throughput",
+        f" · {end - 11}–{end} versus {end - 23}–{end - 12}{notice}",
         "Trailing 12-month passengers carried",
     )
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(fmt_millions))
     ax.xaxis.set_major_locator(mdates.YearLocator())
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-    ax.set_xlim(tx.min(), x.max() + pd.DateOffset(months=2))
+    ax.set_xlim(tx.min(), tx.max())
     ax.set_ylim(0, clean_upper_bound(float(t12_clean.max()) * 1.08))
 
     kpi = (
-        f"Latest month: {fmt_optional_millions(latest_month_carried)}"
-        f" carried ({fmt_optional_pct(latest_month_yoy)} YoY)\n"
+        f"{latest_period}: {fmt_optional_millions(latest_month_carried)}"
+        f" carried ({fmt_change_pct(latest_month_yoy)} YoY)\n"
         f"Trailing 12 months: {fmt_optional_millions(latest_t12)}"
-        f" carried ({fmt_optional_pct(latest_t12_yoy)} YoY)"
+        f" carried ({fmt_change_pct(latest_t12_yoy)} YoY)"
     )
     ax.text(
         0.985,
@@ -761,7 +819,14 @@ def chart_india_domestic_demand_pulse(
         caveat="Monthly passengers carried is reported in the KPI panel; the plotted line is the trailing 12-month total.",
     )
     fig.subplots_adjust(left=0.08, right=0.96, top=0.84, bottom=0.14)
-    return save_chart(fig, "india_domestic_demand_pulse")
+    return save_chart(
+        fig,
+        "india_domestic_demand_pulse",
+        pd.DataFrame({"carried": national, "trailing_12m": t12})
+        .loc[:latest_period]
+        .rename_axis("period")
+        .reset_index(),
+    )
 
 
 def chart_top_airport_traffic_trends(
@@ -775,12 +840,13 @@ def chart_top_airport_traffic_trends(
     if t12.empty:
         raise ValueError("No complete domestic trailing 12-month windows available")
 
-    latest = t12.iloc[-1]
+    t12 = t12.reindex(pd.period_range(t12.index.min(), t12.index.max(), freq="M"))
+    latest = t12.iloc[-1].dropna()
     latest_top = set(
         latest.sort_values(ascending=False).head(10).index
     )
     if len(t12) >= 13:
-        previous = t12.iloc[-13]
+        previous = t12.iloc[-13].reindex(latest.index).dropna()
         previous_top = set(previous.sort_values(ascending=False).head(10).index)
     else:
         previous_top = set()
@@ -813,7 +879,7 @@ def chart_top_airport_traffic_trends(
         f"{airport_label(leader[0])} leads India's airports at "
         f"{fmt_context_millions(leader[1])} passengers a year",
         "Trailing 12-month domestic airport passenger movements (arrivals + departures)"
-        f" · current & year-ago top-10 ({len(selected)} lines) of {active} active airports",
+        f" · {len(selected)} of {active} active · top 10 in {t12.index[-1] - 11}–{t12.index[-1]} or {t12.index[-1] - 23}–{t12.index[-1] - 12}",
         "Domestic airport passenger movements",
     )
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(fmt_millions))
@@ -841,7 +907,7 @@ def chart_top_airport_traffic_trends(
         ax.text(
             label_x,
             label_y,
-            airport,
+            display_code(airport),
             va="center",
             ha="left",
             fontsize=9,
@@ -850,14 +916,17 @@ def chart_top_airport_traffic_trends(
             clip_on=False,
         )
     ax.set_xlim(x.min(), x.max() + pd.DateOffset(months=5))
+    ax.set_xticks([t for t in ax.get_xticks() if t <= mdates.date2num(x.max())])
     add_footer(
         fig,
         coverage=coverage,
         fingerprint=fingerprint,
-        caveat="Airport throughput counts each passenger at both endpoint airports; national passengers-carried totals are lower.",
+        caveat="Each journey counts at both airports. Gaps indicate a missing or incomplete month in the 12-month window.",
     )
     fig.subplots_adjust(left=0.08, right=0.88, top=0.84, bottom=0.14)
-    return save_chart(fig, "top_airport_traffic_trends")
+    return save_chart(
+        fig, "top_airport_traffic_trends", t12[selected].rename_axis("period").reset_index()
+    )
 
 
 def chart_newcomer_airport_rampup(
@@ -947,7 +1016,7 @@ def chart_newcomer_airport_rampup(
         ax,
         ramp_title,
         "Monthly domestic airport passenger movements during each airport's "
-        "first 24 DGCA-observed months",
+        f"first 24 months · {ramps.airport.nunique()} airports, {min(RAMP_MAX_LABELS, ramps.airport.nunique())} labelled",
         "Airport passenger movements",
     )
     ax.set_xlabel("Months since first DGCA-observed month", color=SUBTLE, fontsize=11)
@@ -978,7 +1047,7 @@ def chart_newcomer_airport_rampup(
             ax.text(
                 label_x,
                 label_y,
-                airport,
+                display_code(airport),
                 va="center",
                 ha="left",
                 fontsize=9,
@@ -993,7 +1062,7 @@ def chart_newcomer_airport_rampup(
         caveat="First observed month may be partial (opening mid-month); airports opened before the dataset start are excluded as left-censored.",
     )
     fig.subplots_adjust(left=0.08, right=0.90, top=0.84, bottom=0.14)
-    return save_chart(fig, "newcomer_airport_rampup_24m")
+    return save_chart(fig, "newcomer_airport_rampup_24m", ramps)
 
 
 def chart_share_movers(
@@ -1084,7 +1153,7 @@ def chart_share_movers(
 
     ax.axvline(0, color=BASELINE, linewidth=1)
     ax.set_yticks(range(len(airports)))
-    ax.set_yticklabels(airports, fontsize=10, color=TEXT, fontweight="bold")
+    ax.set_yticklabels([display_code(k) for k in airports], fontsize=10, color=TEXT, fontweight="bold")
     ax.set_xlim(-x_limit, x_limit)
     ax.xaxis.set_major_formatter(mticker.FuncFormatter(fmt_axis_pp))
     ax.set_xlabel("Percentage-point share change", color=SUBTLE, fontsize=11)
@@ -1093,7 +1162,7 @@ def chart_share_movers(
     ax.grid(axis="y", visible=False)
     add_footer(fig, coverage=coverage, fingerprint=fingerprint, caveat=caveat)
     fig.subplots_adjust(left=0.10, right=0.72, top=0.84, bottom=0.14)
-    return save_chart(fig, chart_id)
+    return save_chart(fig, chart_id, movers)
 
 
 def chart_domestic_market_share_gainers(
@@ -1103,6 +1172,7 @@ def chart_domestic_market_share_gainers(
     fingerprint: str,
 ) -> Path:
     pivot = domestic_airport_month_matrix(monthly)
+    pivot = comparison_series(pivot)
     latest_periods, previous_periods = complete_share_window_periods(
         pivot.index,
         window=DOMESTIC_SHARE_WINDOW_MONTHS,
@@ -1150,6 +1220,7 @@ def chart_international_gateway_share_gainers(
     fingerprint: str,
 ) -> Path:
     pivot = international_airport_quarter_matrix(quarterly)
+    pivot = comparison_series(pivot)
     latest_periods, previous_periods = complete_share_window_periods(
         pivot.index,
         window=INTERNATIONAL_SHARE_WINDOW_QUARTERS,
@@ -1236,7 +1307,7 @@ def chart_airport_seasonality_fingerprint(
         peak_month = int(month_means.idxmax())
         season_title = (
             f"{MONTH_ABBR[peak_month]} is the busiest month across "
-            f"{len(matrix.index)} major airports"
+            f"{len(matrix.index)} major airports ({month_means.max() - 100:+.1f}% vs average)"
         )
     ax.set_title(
         season_title,
@@ -1249,8 +1320,9 @@ def chart_airport_seasonality_fingerprint(
     ax.text(
         0.0,
         1.012,
-        "Monthly airport-throughput index by airport; 100 = that airport's average month"
-        " · red above average, blue below",
+        f"{len(matrix)} of {matrix.attrs.get('eligible', 0)} eligible airports · complete airport-years "
+        f"{matrix.attrs.get('first', '')}–{matrix.attrs.get('last', '')} excluding "
+        f"{' and '.join(map(str, SEASONALITY_EXCLUDED_YEARS))} · airport-throughput index · 100 = average · red above, blue below",
         transform=ax.transAxes,
         ha="left",
         va="bottom",
@@ -1260,7 +1332,7 @@ def chart_airport_seasonality_fingerprint(
     ax.set_xticks(range(12))
     ax.set_xticklabels([MONTH_ABBR[i] for i in range(1, 13)], color=SUBTLE)
     ax.set_yticks(range(len(matrix.index)))
-    ax.set_yticklabels(matrix.index.tolist(), color=TEXT, fontsize=8)
+    ax.set_yticklabels([display_code(k) for k in matrix.index], color=TEXT, fontsize=8)
     ax.tick_params(axis="both", length=0)
     for spine in ax.spines.values():
         spine.set_visible(False)
@@ -1277,89 +1349,97 @@ def chart_airport_seasonality_fingerprint(
         caveat="Averaged over each airport's complete calendar years; a new airport's index reflects fewer years.",
     )
     fig.subplots_adjust(left=0.10, right=0.94, top=0.86, bottom=0.10)
-    return save_chart(fig, "airport_seasonality_fingerprint")
+    return save_chart(
+        fig, "airport_seasonality_fingerprint", matrix.rename_axis("airport").reset_index()
+    )
 
 
-def generate_dashboard_summary(
-    monthly: pd.DataFrame,
-    quarterly: pd.DataFrame,
-    carrier: pd.DataFrame,
-    *,
-    fingerprint: str,
-) -> dict:
-    # Domestic headline = passengers carried (carrier table, counted once per
-    # journey). Airport endpoint throughput is also reported, under an explicit
-    # key, for airport-level context; it is ~2× passengers carried nationally.
-    national, t12, monthly_yoy, t12_yoy = domestic_demand_series(carrier)
-    latest_month = national.index.max()
+def fmt_change_pct(ratio):
+    if ratio is None or not np.isfinite(ratio):
+        return "Unavailable"
+    if ratio == 0:
+        return "0.0%"
+    sign = "−" if ratio < 0 else "+"
+    pct = abs(ratio) * 100
+    if pct < 0.005:
+        return sign + "<0.01%"
+    return sign + (f"{pct:.2f}%" if pct < 0.05 else f"{pct:.1f}%")
 
-    m = add_month_period(monthly)
-    throughput = domestic_airport_throughput(monthly)
-    # Airport context is keyed to the carrier headline month. The two layers are
-    # published independently, so if the carrier extends a month beyond the
-    # airport layer, report null rather than silently quoting a different month.
-    airport_month_present = latest_month in throughput.index
 
-    # International uses positional rolling(4)/shift(4). Unlike the carrier series
-    # it is NOT gap-filled: a missing quarter here means "not yet published", not
-    # "zero traffic" (filling 0 would understate the 4Q total). The quarterly
-    # table is contiguous, and check_coverage warns if a quarter ever goes missing.
-    international = international_gateway_throughput(quarterly)
-    latest_4q = international.rolling(4, min_periods=4).sum()
-    latest_4q_yoy = latest_4q / latest_4q.shift(4) - 1
-    latest_quarter = international.index.max()
+def window_metric(key, values, width, shift):
+    values = values.reindex(
+        pd.period_range(values.index.min(), values.index.max(), freq=values.index.freq)
+    )
+    sums = values.rolling(width, min_periods=width).sum()
+    end = sums.last_valid_index()
+    result = dict(
+        id=key,
+        status="unavailable",
+        value=None,
+        change_ratio=None,
+        change_label="Unavailable",
+        period=None,
+        compare=None,
+    )
+    if end is None:
+        return result
+    prior = end - shift
+    value, base = int(sums[end]), sums.get(prior)
+    change = value / base - 1 if pd.notna(base) and base else None
+    result.update(
+        status="complete" if end == values.index.max() else "incomplete",
+        value=value,
+        period=dict(start=str(end - width + 1), end=str(end)),
+        compare=dict(
+            start=str(prior - width + 1), end=str(prior), value=int(base) if pd.notna(base) else None
+        ),
+        change_ratio=change,
+        change_label=fmt_change_pct(change),
+    )
+    return result
+
+
+def generate_dashboard_summary(monthly, quarterly, carrier, *, fingerprint):
+    # National passengers carried come from DGCA totaldom.
+    national = domestic_demand_series(carrier).national
+    intl = international_gateway_throughput(quarterly)
+    latest = window_metric("latest_month", national, 1, 12)
+    annual = window_metric("trailing_12m", national, 12, 12)
+    four = window_metric("international_4q", intl, 4, 4)
+    end = national.last_valid_index()
+    airports = add_month_period(monthly)
+    airports = airports[airports.period == end]
     q = add_quarter_period(quarterly)
 
-    def nullable_int(value: float) -> int | None:
-        if pd.isna(value) or not np.isfinite(value):
-            return None
-        return int(round(float(value)))
+    def pct(metric):
+        change = metric["change_ratio"]
+        return None if change is None else round(change * 100, 4)
 
-    def nullable_pct(value: float) -> float | None:
-        # Non-finite (e.g. YoY against a zero base) serializes as a non-standard
-        # `Infinity` JSON token that browsers reject; emit null instead.
-        if pd.isna(value) or not np.isfinite(value):
-            return None
-        return round(float(value) * 100, 1)
-
-    summary = {
-        "data_date": load_metadata().get("data_date"),
-        "generated_date": date.today().isoformat(),
-        "domestic": {
-            "latest_month": str(latest_month),
-            "latest_month_passengers_carried": nullable_int(national.loc[latest_month]),
-            "latest_month_yoy_pct": nullable_pct(monthly_yoy.loc[latest_month]),
-            "trailing_12m_passengers_carried": nullable_int(t12.dropna().iloc[-1])
-            if not t12.dropna().empty
-            else None,
-            "trailing_12m_yoy_pct": nullable_pct(t12_yoy.dropna().iloc[-1])
-            if not t12_yoy.dropna().empty
-            else None,
-            "passengers_metric": "scheduled_domestic_passengers_carried",
-            "airports_latest_month": int(
-                m.loc[m["period"] == latest_month, "airport"].nunique()
-            )
-            if airport_month_present
-            else None,
-            "airport_throughput_latest_month": nullable_int(throughput.loc[latest_month])
-            if airport_month_present
-            else None,
-        },
-        "international": {
-            "latest_quarter": str(latest_quarter),
-            "latest_4q_passengers": nullable_int(latest_4q.dropna().iloc[-1])
-            if not latest_4q.dropna().empty
-            else None,
-            "latest_4q_yoy_pct": nullable_pct(latest_4q_yoy.dropna().iloc[-1])
-            if not latest_4q_yoy.dropna().empty
-            else None,
-            "gateways_latest_quarter": int(
-                q.loc[q["period"] == latest_quarter, "airport"].nunique()
-            ),
-        },
-        "fingerprint": fingerprint,
-    }
-    return summary
+    return dict(
+        schema_version="2.0",
+        data_date=load_metadata().get("data_date"),
+        generated_date=date.today().isoformat(),
+        fingerprint=fingerprint,
+        latest_complete_month=str(end) if end else None,
+        incomplete_periods=carrier.attrs.get("incomplete_periods", {}),
+        metrics=[latest, annual, four],
+        domestic=dict(
+            latest_month=str(end) if end else None,
+            latest_month_passengers_carried=latest["value"],
+            latest_month_yoy_pct=pct(latest),
+            trailing_12m_passengers_carried=annual["value"],
+            trailing_12m_yoy_pct=pct(annual),
+            passengers_metric="scheduled_domestic_passengers_carried",
+            airports_latest_month=int(airports.airport.nunique()) if len(airports) else None,
+            airport_throughput_latest_month=int(airports.passengers.sum()) if len(airports) else None,
+        ),
+        international=dict(
+            latest_quarter=str(intl.index.max()),
+            latest_4q_passengers=four["value"],
+            latest_4q_yoy_pct=pct(four),
+            gateways_latest_quarter=int(q[q.period == intl.index.max()].airport.nunique()),
+        ),
+    )
 
 
 def write_dashboard_summary(
@@ -1409,13 +1489,13 @@ def build_chart_manifest(
     overall_fingerprint: str,
 ) -> dict:
     return {
-        "manifest_version": 1,
+        "manifest_version": 2,
         "chart_script": "scripts/chart.py",
         "input_fingerprint": overall_fingerprint,
         "datasets": {
             "airport_monthly": dataset_manifest_entry(
                 DOMESTIC_MONTHLY_PATH,
-                rows=len(monthly),
+                rows=len(pd.read_csv(DOMESTIC_MONTHLY_PATH)),
                 coverage=domestic_coverage_text,
             ),
             "airport_international_quarterly": dataset_manifest_entry(
@@ -1423,8 +1503,11 @@ def build_chart_manifest(
                 rows=len(quarterly),
                 coverage=international_coverage_text,
             ),
-            "carrier_monthly": dataset_manifest_entry(
-                CARRIER_MONTHLY_PATH,
+            "reporting_status": dataset_manifest_entry(
+                STATUS_PATH, rows=len(pd.read_csv(STATUS_PATH)), coverage=carrier_coverage_text
+            ),
+            "domestic_national_monthly": dataset_manifest_entry(
+                NATIONAL_PATH,
                 rows=len(carrier),
                 coverage=carrier_coverage_text,
             ),
@@ -1491,6 +1574,7 @@ def chart_params(chart_id: str) -> dict:
         },
         "airport_seasonality_fingerprint": {
             "min_complete_years": SEASONALITY_MIN_COMPLETE_YEARS,
+            "excluded_years": list(SEASONALITY_EXCLUDED_YEARS),
             "min_latest_t12": SEASONALITY_MIN_LATEST_T12,
             "max_airports": SEASONALITY_MAX_AIRPORTS,
             "vmin": SEASONALITY_VMIN,
@@ -1507,7 +1591,7 @@ def chart_params(chart_id: str) -> dict:
 # carried (counted once); airport = endpoint throughput (arrivals + departures).
 CHART_SEMANTICS = {
     "india_domestic_demand_pulse": (
-        "carrier_monthly",
+        "domestic_national_monthly",
         "scheduled_domestic_passengers_carried",
     ),
     "top_airport_traffic_trends": (
@@ -1534,12 +1618,15 @@ CHART_SEMANTICS = {
 
 
 def chart_inputs(chart_id: str) -> list[str]:
-    return [CHART_SEMANTICS[chart_id][0]]
+    return [CHART_SEMANTICS[chart_id][0]] + (
+        [] if chart_id.startswith("international") else ["reporting_status"]
+    )
 
 
 def register_chart(path: Path, chart_id: str) -> dict:
     primary_source_table, metric_semantics = CHART_SEMANTICS[chart_id]
     return {
+        **exhibits.EXHIBITS.get(chart_id, {}),
         "file": str(path.relative_to(ROOT)),
         "sha256": sha256_file(path),
         "inputs": chart_inputs(chart_id),
@@ -1604,7 +1691,9 @@ def chart_airport_passenger_race(
             )
 
         ax.set_yticks(range(len(airports)))
-        ax.set_yticklabels(airports, fontsize=12, color=TEXT, fontweight="bold")
+        ax.set_yticklabels(
+            [display_code(k) for k in airports], fontsize=12, color=TEXT, fontweight="bold"
+        )
         ax.set_xlim(0, fixed_xlim)
         ax.set_xlabel(
             "Trailing 12-month domestic airport passenger movements",
@@ -1824,22 +1913,22 @@ def main(argv: Sequence[str] | None = None) -> None:
         raise FileNotFoundError("No processed domestic airport data. Run clean.py first.")
     if not INTERNATIONAL_QUARTERLY_PATH.exists():
         raise FileNotFoundError("No processed international airport data. Run clean.py first.")
-    if not CARRIER_MONTHLY_PATH.exists():
-        raise FileNotFoundError("No processed carrier data. Run clean.py first.")
+    if not NATIONAL_PATH.exists():
+        raise FileNotFoundError("No DGCA national totals. Run clean.py first.")
 
     print("=== Generating Charts ===\n", flush=True)
 
     monthly = load_domestic_monthly()
     quarterly = load_international_quarterly()
-    carrier = load_carrier_monthly()
+    carrier = load_national()
     domestic_coverage_text = domestic_coverage(monthly)
     international_coverage_text = international_coverage(quarterly)
     carrier_coverage_text = carrier_domestic_coverage(carrier)
-    domestic_fingerprint = input_fingerprint([DOMESTIC_MONTHLY_PATH])
+    domestic_fingerprint = input_fingerprint([DOMESTIC_MONTHLY_PATH, STATUS_PATH])
     international_fingerprint = input_fingerprint([INTERNATIONAL_QUARTERLY_PATH])
-    carrier_fingerprint = input_fingerprint([CARRIER_MONTHLY_PATH])
+    carrier_fingerprint = input_fingerprint([NATIONAL_PATH, STATUS_PATH])
     overall_fingerprint = input_fingerprint(
-        [DOMESTIC_MONTHLY_PATH, INTERNATIONAL_QUARTERLY_PATH, CARRIER_MONTHLY_PATH]
+        [DOMESTIC_MONTHLY_PATH, INTERNATIONAL_QUARTERLY_PATH, NATIONAL_PATH, STATUS_PATH]
     )
 
     chart_records = generate_charts(

@@ -17,14 +17,14 @@ from validate.checks import (
 from validate.overlap import check_unmapped_names, overlap_gate
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW_DOMESTIC = ROOT / "data" / "raw" / "aviation" / "aggregated" / "domestic" / "city.csv"
+RAW_DOMESTIC = ROOT / "data" / "normalized" / "domestic" / "city.csv"
 MAPPINGS = yaml.safe_load((ROOT / "mappings.yaml").read_text())
 
-# Raw DGCA data is gitignored (restored from cache in CI). Tests that read it
+# Tests using the normalized snapshot
 # skip cleanly when it is absent; the committed-data tests below always run.
 requires_raw = pytest.mark.skipif(
     not RAW_DOMESTIC.exists(),
-    reason="raw DGCA data not present (gitignored; restored from cache in CI)",
+    reason="normalized DGCA snapshot missing",
 )
 
 
@@ -223,8 +223,7 @@ def test_published_layers_conform_to_schema():
     proc = ROOT / "data" / "processed"
     layers = {
         n: pd.read_csv(proc / f"{n}.csv")
-        for n in ("airport_monthly", "airport_international_quarterly", "airport_yearly",
-                  "domestic_route_monthly")
+        for n in json.loads((proc / "metadata.json").read_text())["tables"]
         if (proc / f"{n}.csv").exists()
     }
     meta = json.loads((proc / "metadata.json").read_text())

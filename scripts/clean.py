@@ -33,10 +33,12 @@ import yaml
 
 from entities import build_airport_resolver, build_airline_resolver
 from metrics import CARRIER_DECIMALS
+from entities import international_resolver
+from publication import reporting_status, add_identifiers, reference, build_coverage, provenance
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
-AVIATION_AGG_DIR = RAW_DIR / "aviation" / "aggregated"
+AVIATION_AGG_DIR = ROOT / "data" / "normalized"
 PROCESSED_DIR = ROOT / "data" / "processed"
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -60,15 +62,15 @@ SERVICE_TYPE = {
 }
 # Raw carrier column -> tidy column (documented, units in the data dictionary).
 CARRIER_COLUMNS = {
-    "Aircraft Kilometres": "aircraft_km",
+    "Aircraft Kilometres": "aircraft_km_thousands",
     "Passenger Number": "passengers",
-    "Passenger Kilometers": "passenger_km",      # RPK
-    "Seat Kilometers": "seat_km",                # ASK
+    "Passenger Kilometers": "passenger_km_thousands",  # RPK
+    "Seat Kilometers": "seat_km_thousands",  # ASK
     "Passenger Load Factor": "passenger_load_factor",
     "Freight": "freight_tonnes",
     "Mail": "mail_tonnes",
-    "Total Tonne Kilometer": "total_tonne_km",
-    "Available Tonne Kilometer": "available_tonne_km",
+    "Total Tonne Kilometer": "total_tonne_km_thousands",
+    "Available Tonne Kilometer": "available_tonne_km_thousands",
     "Weight Load Factor": "weight_load_factor",
 }
 # Aggregate rows in the source that are not airlines.
@@ -76,13 +78,40 @@ CARRIER_TOTAL_ROWS = {"Total Domestic", "Total International"}
 
 # Per-table schema versions (consumers detect breaking changes via metadata.json).
 SCHEMA_VERSIONS = {
-    "airport_monthly": "2.0",
-    "airport_international_quarterly": "1.0",
-    "airport_yearly": "2.0",
-    "carrier_monthly": "1.0",
-    "domestic_route_monthly": "1.0",
+    "airport_monthly": "3.0",
+    "airport_yearly": "3.0",
+    "airport_international_quarterly": "2.0",
+    "carrier_monthly": "2.0",
+    "domestic_route_monthly": "2.0",
+    "airports": "1.0",
+    "airport_coverage": "1.0",
+    "reporting_status": "1.0",
+    "domestic_national_monthly": "1.0",
 }
 SCHEMA_CHANGELOG = [
+    {
+        "version": "3.0",
+        "tables": ["airport_monthly", "airport_yearly"],
+        "change": "Stable IDs and period-valid IATA columns.",
+    },
+    {
+        "version": "2.0",
+        "tables": ["domestic_route_monthly", "airport_international_quarterly"],
+        "change": "IDs and IATA at each endpoint. International gateway_type distinguishes combined systems.",
+    },
+    {
+        "version": "2.0",
+        "tables": ["carrier_monthly"],
+        "change": "Unit labels corrected, values unchanged.",
+        "renames": {
+            v.removesuffix("_thousands"): v for v in CARRIER_COLUMNS.values() if v.endswith("_thousands")
+        },
+    },
+    {
+        "version": "1.0",
+        "tables": [k for k, v in SCHEMA_VERSIONS.items() if v == "1.0"],
+        "change": "Reference, coverage, reporting status and DGCA totaldom.",
+    },
     {
         "version": "2.0",
         "tables": ["airport_monthly", "airport_yearly"],
@@ -104,9 +133,7 @@ SCHEMA_CHANGELOG = [
     },
 ]
 
-# Quarter -> representative month, used only to resolve validity-windowed labels
-# for international rows. The published quarterly table keeps the real quarter.
-_QUARTER_MIDPOINT = {1: 2, 2: 5, 3: 8, 4: 11}
+ENTITIES = MAPPINGS["airports"] | MAPPINGS["airport_systems"]
 
 
 def resolve_airport(label, year, month):
@@ -354,16 +381,13 @@ def process_international_quarterly() -> pd.DataFrame | None:
     quarterly = _split_endpoints(df, ["Year", "Quarter"]).rename(
         columns={"Year": "year", "Quarter": "quarter"}
     )
-    quarterly["airport"] = quarterly.apply(
-        lambda r: resolve_airport(
-            r["city"], r["year"], _QUARTER_MIDPOINT.get(int(r["quarter"]), 6)
-        ),
-        axis=1,
-    )
-    # Keep only resolved Indian airports (drops foreign counterpart cities).
-    quarterly = quarterly[quarterly["airport"].isin(KNOWN_IATA)]
-
+    resolve = international_resolver(MAPPINGS)
+    quarterly["airport"] = [resolve(r.city, r.year, r.quarter) for r in quarterly.itertuples()]
+    quarterly = quarterly[quarterly["airport"].isin(ENTITIES)]
     result = _finalize(quarterly, ["year", "quarter", "airport"])
+    result["gateway_type"] = result.airport.map(
+        lambda k: "combined" if k in MAPPINGS["airport_systems"] else "airport"
+    )
     print(f"    international quarterly: {len(result):,} airport-quarter rows, "
           f"{result['airport'].nunique()} Indian airports, "
           f"quarters {sorted(result['quarter'].unique())}")
@@ -407,27 +431,18 @@ def process_airport_data() -> dict[str, pd.DataFrame]:
     quarterly = process_international_quarterly()
     yearly = build_yearly(monthly, quarterly)
 
-    written = {}
-    if routes is not None:
-        out = PROCESSED_DIR / "domestic_route_monthly.csv"
-        routes.to_csv(out, index=False)
-        written["domestic_route_monthly"] = routes
-        print(f"  Saved: {out.name} ({len(routes):,} rows)")
-    if monthly is not None:
-        out = PROCESSED_DIR / "airport_monthly.csv"
-        monthly.to_csv(out, index=False)
-        written["airport_monthly"] = monthly
-        print(f"  Saved: {out.name} ({len(monthly):,} rows)")
-    if quarterly is not None:
-        out = PROCESSED_DIR / "airport_international_quarterly.csv"
-        quarterly.to_csv(out, index=False)
-        written["airport_international_quarterly"] = quarterly
-        print(f"  Saved: {out.name} ({len(quarterly):,} rows)")
-    out = PROCESSED_DIR / "airport_yearly.csv"
-    yearly.to_csv(out, index=False)
-    written["airport_yearly"] = yearly
-    print(f"  Saved: {out.name} ({len(yearly):,} rows)")
-
+    if monthly is None or routes is None or quarterly is None:
+        raise ValueError("Missing required normalized airport inputs")
+    written = {
+        "domestic_route_monthly": routes,
+        "airport_monthly": monthly,
+        "airport_international_quarterly": quarterly,
+        "airport_yearly": yearly,
+        "airport_coverage": build_coverage(monthly, quarterly),
+    }
+    for frame in written.values():
+        add_identifiers(frame, ENTITIES)
+    written["airports"] = reference(monthly, ENTITIES)
     if not yearly.empty:
         total = yearly.groupby("airport")["passengers"].sum().sort_values(ascending=False)
         print("\n  Top 10 airports (derived yearly, all categories):")
@@ -439,7 +454,7 @@ def process_airport_data() -> dict[str, pd.DataFrame]:
 # ── carrier monthly (passthrough for now; tidied in clean carrier step) ──
 
 
-def process_carrier_data() -> pd.DataFrame | None:
+def process_carrier_data():
     """carrier monthly: tidy airline-monthly operating stats.
 
     One row per (airline, service_type, year, month). Airline names are
@@ -454,6 +469,15 @@ def process_carrier_data() -> pd.DataFrame | None:
     print(f"  Processing {path.relative_to(ROOT)} -> carrier monthly...", flush=True)
     df = pd.read_csv(path)
 
+    totals = df[df.Airline == "Total Domestic"].rename(
+        columns={"Year": "year", "Month": "month", "Passenger Number": "passengers"}
+    )
+    totals["service_type"] = totals.Type.map(SERVICE_TYPE)
+    totals["source"] = "DGCA totaldom"
+    totals = totals[["year", "month", "service_type", "passengers", "source"]].sort_values(
+        ["year", "month", "service_type"]
+    )
+    totals["passengers"] = totals.passengers.astype("int64")
     df = df[~df["Airline"].isin(CARRIER_TOTAL_ROWS)].copy()
     df["airline"] = df["Airline"].apply(
         lambda a: AIRLINE_RESOLVER.resolve(a, 2000, 1) or str(a).strip()
@@ -482,11 +506,7 @@ def process_carrier_data() -> pd.DataFrame | None:
     for column in tidy.select_dtypes("float").columns:
         tidy[column] = tidy[column].round(CARRIER_DECIMALS)
 
-    out = PROCESSED_DIR / "carrier_monthly.csv"
-    tidy.to_csv(out, index=False)
-    print(f"  Saved: {out.name} ({len(tidy):,} rows, {tidy['airline'].nunique()} airlines, "
-          f"{tidy['service_type'].nunique()} service types)")
-    return tidy
+    return tidy, totals
 
 
 def write_metadata(written: dict[str, pd.DataFrame]) -> None:
@@ -500,6 +520,9 @@ def write_metadata(written: dict[str, pd.DataFrame]) -> None:
         }
     meta = {
         "data_date": str(date.today()),
+        "schema_version": "2.0",
+        "release": provenance(),
+        "stale_sources": json.loads(source_csv("sources.json").read_text())["stale"],
         "processed_date": str(date.today()),
         "tables": tables,
         "schema_changelog": SCHEMA_CHANGELOG,
@@ -511,9 +534,21 @@ def write_metadata(written: dict[str, pd.DataFrame]) -> None:
 def main() -> None:
     print("=== Cleaning Data ===\n", flush=True)
     written = process_airport_data()
-    carrier = process_carrier_data()
-    if carrier is not None:
-        written["carrier_monthly"] = carrier
+    carrier, totals = process_carrier_data()
+    written.update(
+        carrier_monthly=carrier,
+        domestic_national_monthly=totals,
+        reporting_status=reporting_status(
+            carrier,
+            totals,
+            written["airport_monthly"],
+            pd.read_csv(source_csv("domestic/source_notes.csv")),
+            MAPPINGS,
+        ),
+    )
+    for name, frame in written.items():
+        frame.to_csv(PROCESSED_DIR / f"{name}.csv", index=False)
+        print(f"Saved {len(frame):,} rows of {name}")
     write_metadata(written)
     print("\nDone.", flush=True)
 

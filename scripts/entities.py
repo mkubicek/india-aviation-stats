@@ -153,7 +153,16 @@ def _assert_no_conflicts(index: dict[str, list[_Window]]) -> None:
 
 def build_airport_resolver(mappings: dict, *, extra_aliases=None) -> EntityResolver:
     """Resolver for airport source labels, from the ``airports:`` table."""
-    return _build(mappings.get("airports", {}), implicit_keys=("city", "name"), extra_aliases=extra_aliases)
+    systems = {
+        k: v
+        for k, v in mappings.get("airport_systems", {}).items()
+        if v.get("source") in ("both", "domestic")
+    }
+    return _build(
+        mappings.get("airports", {}) | systems,
+        implicit_keys=("city", "name"),
+        extra_aliases=extra_aliases,
+    )
 
 
 def build_airline_resolver(mappings: dict) -> EntityResolver:
@@ -164,3 +173,23 @@ def build_airline_resolver(mappings: dict) -> EntityResolver:
     handled in clean.py), so an analyst can still see each airline's own series.
     """
     return _build(mappings.get("airlines", {}), implicit_keys=("name",))
+
+
+def international_resolver(mappings):
+    """Overrides replace domestic interpretations only for the named labels."""
+    domestic = build_airport_resolver(mappings, extra_aliases=mappings.get("airport_aliases"))
+    variants = defaultdict(list)
+    for label, rules in mappings["international_labels"].items():
+        for rule in rules:
+            variants[rule["airport"]].append(dict(rule, label=label))
+    scoped = _build({k: {"variants": v} for k, v in variants.items()})
+
+    def resolve(label, year, quarter):
+        resolver = scoped if _norm(label) in scoped.labels else domestic
+        start = resolver.resolve(label, year, quarter * 3 - 2)
+        end = resolver.resolve(label, year, quarter * 3)
+        if start != end:
+            raise EntityConflictError(f"Unsplit {label} changes inside {year}Q{quarter}")
+        return start
+
+    return resolve

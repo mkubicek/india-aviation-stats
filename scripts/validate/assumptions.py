@@ -27,13 +27,13 @@ import yaml
 
 from entities import build_airport_resolver
 
-from .checks import Finding, _fail, _ok, _warn
+from .checks import Finding, _fail, _ok
 from .overlap import _read_domestic_rows
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 ASSUMPTIONS_DIR = ROOT / "assumptions"
 PROCESSED_DIR = ROOT / "data" / "processed"
-RAW_DOMESTIC = ROOT / "data" / "raw" / "aviation" / "aggregated" / "domestic" / "city.csv"
+RAW_DOMESTIC = ROOT / "data" / "normalized" / "domestic" / "city.csv"
 DATA_QUALITY_PATH = PROCESSED_DIR / "DATA_QUALITY.md"
 INDEX_PATH = ASSUMPTIONS_DIR / "index.md"
 
@@ -145,7 +145,78 @@ def _t_airlines_distinct(params, ctx) -> tuple[str, str]:
     return "HOLDS", f"{names} all present as distinct airlines"
 
 
+def _t_control(params, ctx):
+    from .controls import compare_sources
+
+    if "residuals" not in ctx:
+        names = (
+            "airport_monthly",
+            "airport_international_quarterly",
+            "carrier_monthly",
+            "domestic_national_monthly",
+        )
+        ctx["residuals"], _ = compare_sources(
+            {k: pd.read_csv(PROCESSED_DIR / f"{k}.csv") for k in names}
+        )
+    observed = ctx["residuals"][params["comparison"]]
+    if observed != params["periods"]:
+        return "TRIGGERED", f"Changed residuals {observed}"
+    return "HOLDS", f"{len(observed)} exact residuals, net {sum(observed.values()):+,}"
+
+
+def _t_boundary(params, ctx):
+    from entities import build_airport_resolver, international_resolver
+
+    mappings = ctx["mappings"]
+    domestic = build_airport_resolver(mappings, extra_aliases=mappings.get("airport_aliases"))
+    resolvers = {"domestic": domestic.resolve, "international": international_resolver(mappings)}
+    for source, label, year, period, expected in params["cases"]:
+        actual = resolvers[source](label, year, period)
+        if actual != expected:
+            return (
+                "TRIGGERED",
+                f"{label} in {year} period {period} maps to {actual} instead of {expected}",
+            )
+    return "HOLDS", f"{len(params['cases'])} source and period boundaries verified"
+
+
+def _t_seasonality(params, ctx):
+    import chart
+
+    frame = chart.load_domestic_monthly()
+    shown = chart.seasonality_fingerprint_matrix(frame)
+    all_years = chart.seasonality_fingerprint_matrix(frame, excluded_years=(), max_airports=len(frame))
+    delta = (shown - all_years.reindex_like(shown)).abs()
+    changed = int((delta > params["points"]).sum().sum())
+    ok = delta.size and delta.notna().all().all() and changed / delta.size >= params["minimum_fraction"]
+    return (
+        "HOLDS" if ok else "TRIGGERED"
+    ), f"{changed} of {delta.size} cells moved by more than {params['points']} points"
+
+
+def _t_cargo(params, ctx):
+    df = pd.read_csv(PROCESSED_DIR / "carrier_monthly.csv")
+    for name in params["carriers"]:
+        rows = df[df.airline == name]
+        if rows.empty or rows.passengers.ne(0).any() or rows.passenger_km_thousands.ne(0).any():
+            return "TRIGGERED", f"Recheck cargo-only classification for {name}"
+    return "HOLDS", "No passenger activity reported by listed freighter operators"
+
+
+def _t_identity(params, ctx):
+    for key, expected in params["entries"].items():
+        airport = ctx["mappings"]["airports"][key]
+        if [airport.get(field) for field in ("id", "iata", "icao")] != expected:
+            return "TRIGGERED", f"Check {key} against {expected}"
+    return "HOLDS", f"{len(params['entries'])} legacy keys retain their crosswalk"
+
+
 TESTS = {
+    "reference-crosswalk": _t_identity,
+    "cargo-only": _t_cargo,
+    "control-residual": _t_control,
+    "resolver-boundary": _t_boundary,
+    "seasonality-sensitivity": _t_seasonality,
     "size-ordering-holds": _t_size_ordering,
     "distinct-airports-not-merged": _t_distinct,
     "month-disjoint-rename": _t_month_disjoint,
@@ -163,6 +234,7 @@ def _context(mappings: dict) -> dict:
     declared = {e["airport"]: set(x.upper() for x in e["labels"])
                 for e in (mappings.get("concurrent_labels") or [])}
     return {
+        "mappings": mappings,
         "totals": totals,
         "label_months": _label_months(),
         "declared_concurrent": declared,
@@ -184,6 +256,9 @@ def evaluate(assumptions: list[dict], mappings: dict) -> list[dict]:
         else:
             try:
                 verdict, detail = TESTS[name](params, ctx)
+                if verdict == "HOLDS" and "cases" in params and name != "resolver-boundary":
+                    verdict, extra = _t_boundary(params, ctx)
+                    detail += ". " + extra
             except Exception as e:  # a malformed file must block, not crash the whole run
                 verdict, detail = "TRIGGERED", f"test {name!r} errored (check params): {e}"
         # staleness overlay (advisory) only if currently holding
@@ -263,6 +338,12 @@ def generate_data_quality(results: list[dict], reverse: list[Finding]) -> None:
               ("🛑 " + str(len(rg_fail)) + " undocumented quirk(s): "
                + "; ".join(f.message for f in rg_fail)) if rg_fail
               else "✅ No undocumented quirks - every anomaly has a covering assumption file."]
+    report = PROCESSED_DIR / "validation_report.json"
+    if report.exists():
+        lines += ["", "## Reconciliation and reporting gaps", ""]
+        for f in json.loads(report.read_text()).get("findings", []):
+            if f["check"].startswith("controls.") or f["status"] != "pass":
+                lines.append(f"- **{f['status']}** {f['check']} — {f['message']}")
     DATA_QUALITY_PATH.write_text("\n".join(lines) + "\n")
 
 

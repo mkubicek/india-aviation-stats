@@ -47,7 +47,7 @@ def test_write_page_with_nothing_generated_renders_placeholders(tmp_path, monkey
     html = page.read_text(encoding="utf-8")
     assert html.count("Pending exhibit.") == len(noida.PAGE_ORDER)
     assert "\u2014" not in html  # no em-dashes anywhere on the page
-    assert "Not yet testable" in html
+    assert "Not testable from published tables" in html
     assert "published no DXN airport rows yet" in html
 
 
@@ -101,39 +101,25 @@ def test_small_city_verdict_flips_with_direction():
 
 
 def test_supply_verdict_flips_with_direction():
-    noida.REGISTER["supply"] = dict(ask_yoy=-7.2, rpk_yoy=-9.3)
+    noida.REGISTER["supply"] = dict(
+        ask_yoy=-7.2, rpk_yoy=-9.3, window="2025-11–2026-10 against 2024-11–2025-10"
+    )
     (claim, verdict), = noida.register_entries([])[0]
     assert verdict.startswith("Supported")
     assert "fell 7.2%" in verdict
 
 
-def test_relief_verdict_grades_by_displacement_and_shuns_causal_language():
-    noida.REGISTER["relief"] = dict(bom_yoy=-2.5, sys_yoy=8.2, months=5, displaced=0.24)
-    noida.REGISTER["hindon"] = dict(
-        ceiling_k=3, quiet_years=4, quiet_observed=38, quiet_calendar=48,
-        peak_k=159.0, peak_month="Aug 2025", latest_k=46.0, latest_month="May 2026",
-        receded=True,
-    )
-    tested, _ = noida.register_entries([])
-    relief_verdict = dict(tested)["A second airport mostly cannibalizes the incumbent."]
-    assert relief_verdict.startswith("Not supported so far (5 published months)")
-    for _, verdict in tested:
-        assert "committed" not in verdict and "receded" not in verdict
-
-    noida.REGISTER["relief"]["displaced"] = 0.8
-    tested, _ = noida.register_entries([])
-    relief_verdict = dict(tested)["A second airport mostly cannibalizes the incumbent."]
-    assert relief_verdict.startswith("Partly supported")
-
-
-def test_hindon_verdict_requires_breakout_margin():
-    noida.REGISTER["hindon"] = dict(
-        ceiling_k=3, quiet_years=4, quiet_observed=38, quiet_calendar=48,
-        peak_k=9.0, peak_month="Aug 2025", latest_k=9.0, latest_month="May 2026",
-        receded=False,
-    )
-    (claim, verdict), = noida.register_entries([])[0]
-    assert verdict.startswith("Consistent with the data so far")
+@pytest.mark.parametrize("change", [-2.5, 0, 2.5, None])
+def test_causality_unobservable(change):
+    window = "2026-01–2026-05 against 2025-01–2025-05"
+    if change is not None:
+        noida.REGISTER["relief"] = dict(bom_yoy=change, sys_yoy=8.2, months=5, window=window)
+    tested, untestable = noida.register_entries([])
+    assert not tested
+    verdict = next(text for claim, text in untestable if "cannibalizes" in claim)
+    assert "supported" not in verdict.lower() and "rejected" not in verdict.lower()
+    assert (window in verdict) == (change is not None)
+    assert any("Hindon" in claim for claim, text in untestable)
 
 
 def test_pct_phrase_signs():

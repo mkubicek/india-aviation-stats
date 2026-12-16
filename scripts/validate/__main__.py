@@ -24,7 +24,10 @@ def main() -> int:
         code = max(code, run_assumptions())
     if args.revisions:
         from .revisions import run_revisions
-        run_revisions()
+        if not code:
+            run_revisions()
+        else:
+            print("Revision log preserved because validation failed.")
     if args.triage:
         from .triage import run_triage
         run_triage()  # advisory - deliberately does not affect the exit code

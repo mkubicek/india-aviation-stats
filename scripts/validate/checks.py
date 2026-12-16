@@ -21,20 +21,103 @@ from metrics import CARRIER_DECIMALS, CONSERVATION_RATIO_BAND, SCHEDULED_DOMESTI
 
 # Documented per-table schemas (column -> dtype kind). Backs the data dictionary.
 EXPECTED_SCHEMAS = {
+    "domestic_route_monthly": {
+        "year": "int",
+        "month": "int",
+        "origin": "str",
+        "origin_id": "str",
+        "origin_iata": "str",
+        "destination": "str",
+        "destination_id": "str",
+        "destination_iata": "str",
+        "passengers": "int",
+    },
     "airport_monthly": {
-        "year": "int", "month": "int", "airport": "str",
-        "passengers": "int", "departures": "int", "arrivals": "int",
+        "year": "int",
+        "month": "int",
+        "airport": "str",
+        "airport_id": "str",
+        "iata": "str",
+        "passengers": "int",
+        "departures": "int",
+        "arrivals": "int",
     },
     "airport_international_quarterly": {
-        "year": "int", "quarter": "int", "airport": "str",
-        "passengers": "int", "departures": "int", "arrivals": "int",
+        "year": "int",
+        "quarter": "int",
+        "airport": "str",
+        "airport_id": "str",
+        "iata": "str",
+        "passengers": "int",
+        "departures": "int",
+        "arrivals": "int",
+        "gateway_type": "str",
     },
     "airport_yearly": {
-        "year": "int", "airport": "str", "category": "str", "passengers": "int",
-    },
-    "domestic_route_monthly": {
-        "year": "int", "month": "int", "origin": "str", "destination": "str",
+        "year": "int",
+        "airport": "str",
+        "airport_id": "str",
+        "iata": "str",
+        "category": "str",
         "passengers": "int",
+    },
+    "airport_coverage": {
+        "airport": "str",
+        "airport_id": "str",
+        "iata": "str",
+        "cadence": "str",
+        "year": "int",
+        "periods_expected": "int",
+        "periods_observed": "int",
+        "periods_zero": "int",
+        "first_observed": "str",
+        "last_observed": "str",
+        "missing": "str",
+    },
+    "airports": {
+        "airport_id": "str",
+        "airport": "str",
+        "iata": "str",
+        "icao": "str",
+        "name": "str",
+        "city": "str",
+        "state": "str",
+        "lat": "float",
+        "lon": "float",
+        "iata_valid_from": "str",
+        "iata_valid_to": "str",
+        "first_month": "str",
+        "last_month": "str",
+    },
+    "carrier_monthly": {
+        "airline": "str",
+        "service_type": "str",
+        "year": "int",
+        "month": "int",
+        "aircraft_km_thousands": "float",
+        "passengers": "int",
+        "passenger_km_thousands": "float",
+        "seat_km_thousands": "float",
+        "freight_tonnes": "float",
+        "mail_tonnes": "float",
+        "total_tonne_km_thousands": "float",
+        "available_tonne_km_thousands": "float",
+        "passenger_load_factor": "float",
+        "weight_load_factor": "float",
+    },
+    "domestic_national_monthly": {
+        "year": "int",
+        "month": "int",
+        "service_type": "str",
+        "passengers": "int",
+        "source": "str",
+    },
+    "reporting_status": {
+        "period": "str",
+        "dataset": "str",
+        "status": "str",
+        "reason": "str",
+        "evidence": "str",
     },
 }
 
@@ -197,8 +280,16 @@ def check_conservation_tripwire(monthly: pd.DataFrame) -> list[Finding]:
 
 
 CARRIER_KEY = ["airline", "service_type", "year", "month"]
-CARRIER_METRICS = ["aircraft_km", "passengers", "passenger_km", "seat_km",
-                   "freight_tonnes", "mail_tonnes", "total_tonne_km", "available_tonne_km"]
+CARRIER_METRICS = [
+    "aircraft_km_thousands",
+    "passengers",
+    "passenger_km_thousands",
+    "seat_km_thousands",
+    "freight_tonnes",
+    "mail_tonnes",
+    "total_tonne_km_thousands",
+    "available_tonne_km_thousands",
+]
 
 
 def check_carrier(carrier: pd.DataFrame) -> list[Finding]:
@@ -255,9 +346,8 @@ def check_metric_semantics(
     double-counts journeys. This advisory surfaces that conservation relationship
     and guards against ever reusing airport endpoint throughput as a national
     "passengers carried" figure. It is intentionally advisory, not blocking: the
-    DGCA city-pair and carrier workbooks are independent, so a few historic months
-    (notably 2017) diverge a few percent - a ±10% band tolerates that without
-    redding CI on a benign data revision, while still flagging a real layer break.
+    DGCA city-pair and carrier workbooks are independent, so the ratio is only a unit check. Independent totaldom controls
+    enforce exact reconciliations and documented exceptions.
     """
     check = "semantics.domestic_airport_throughput_vs_carrier"
     if carrier is None or "service_type" not in carrier.columns:
@@ -388,6 +478,11 @@ def check_routes(routes: pd.DataFrame, monthly: pd.DataFrame, mappings: dict) ->
         else "all rows have distinct origin/destination"))
 
     known = set((mappings.get("airports") or {}).keys())
+    known.update(
+        key
+        for key, info in mappings.get("airport_systems", {}).items()
+        if info.get("source") in ("domestic", "both")
+    )
     endpoints = set(routes["origin"]) | set(routes["destination"])
     unknown = sorted(endpoints - known)
     out.append((_fail if unknown else _ok)(

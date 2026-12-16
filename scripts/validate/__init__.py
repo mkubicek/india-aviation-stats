@@ -31,7 +31,7 @@ from .overlap import check_unmapped_names, overlap_gate
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 PROCESSED_DIR = ROOT / "data" / "processed"
-RAW_DOMESTIC = ROOT / "data" / "raw" / "aviation" / "aggregated" / "domestic" / "city.csv"
+RAW_DOMESTIC = ROOT / "data" / "normalized" / "domestic" / "city.csv"
 WARNINGS_PATH = ROOT / "warnings.log"
 REPORT_PATH = PROCESSED_DIR / "validation_report.json"
 
@@ -60,30 +60,30 @@ def collect_findings() -> list[Finding]:
     if meta_path.exists():
         metadata = json.loads(meta_path.read_text())
 
-    monthly = _load_layer("airport_monthly")
-    quarterly = _load_layer("airport_international_quarterly")
-    yearly = _load_layer("airport_yearly")
-    routes = _load_layer("domestic_route_monthly")
-    layers = {
-        "airport_monthly": monthly,
-        "airport_international_quarterly": quarterly,
-        "airport_yearly": yearly,
-        "domestic_route_monthly": routes,
-    }
+    from .checks import EXPECTED_SCHEMAS
+    from .controls import check_controls
+    from .revisions import deletion_failures
 
-    findings: list[Finding] = []
-    if monthly is None:
-        findings.append(Finding("layers.present", "fail", "BLOCKING",
-                                "airport_monthly.csv missing - run the clean stage"))
+    layers = {k: _load_layer(k) for k in EXPECTED_SCHEMAS}
+    findings = check_schema(layers, metadata)
+    if any(r.status == "fail" for r in findings):
         return findings
-
+    monthly = layers["airport_monthly"]
+    quarterly = layers["airport_international_quarterly"]
+    routes = layers["domestic_route_monthly"]
     findings += check_cadence(monthly, quarterly)
     findings += check_definitional(monthly, "airport_monthly")
-    if quarterly is not None:
-        findings += check_definitional(quarterly, "airport_international_quarterly")
-    findings += check_schema(layers, metadata)
+    findings += check_definitional(quarterly, "airport_international_quarterly")
+    findings += check_controls(layers, mappings)
+    findings += deletion_failures(layers)
+    if metadata.get("stale_sources"):
+        from .checks import _warn
+
+        findings.append(
+            _warn("sources.stale", f"Reused normalized sources: {list(metadata['stale_sources'])}")
+        )
     findings += check_conservation_tripwire(monthly)
-    carrier = _load_layer("carrier_monthly")
+    carrier = layers["carrier_monthly"]
     if carrier is not None:
         findings += check_carrier(carrier)
         findings += check_metric_semantics(monthly, carrier)

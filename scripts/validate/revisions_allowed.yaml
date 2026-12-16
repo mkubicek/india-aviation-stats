@@ -1,0 +1,50 @@
+# GOA-INTL moves the erroneous Mopa-only series to Dabolim and the combined Goa gateway.
+airport_international_quarterly:
+  "2023Q1 mopa": GOA-INTL reattribution
+  "2023Q2 mopa": GOA-INTL reattribution
+  "2023Q3 mopa": GOA-INTL reattribution
+  "2023Q4 mopa": GOA-INTL reattribution
+  "2024Q1 mopa": GOA-INTL reattribution
+  "2024Q2 mopa": GOA-INTL reattribution
+  "2024Q3 mopa": GOA-INTL reattribution
+  "2024Q4 mopa": GOA-INTL reattribution
+  "2025Q1 mopa": GOA-INTL reattribution
+  "2025Q2 mopa": GOA-INTL reattribution
+  "2025Q3 mopa": GOA-INTL reattribution
+  "2025Q4 mopa": GOA-INTL reattribution
+  "2026Q1 mopa": GOA-INTL reattribution
+  "2026Q2 mopa": GOA-INTL reattribution
+airport_yearly:
+  "2023 mopa international": GOA-INTL reattribution
+  "2024 mopa international": GOA-INTL reattribution
+  "2025 mopa international": GOA-INTL reattribution
+# VTZ-001 contains two sites in the August source. Preserve both directions.
+airport_monthly:
+  "2026-08 visakhapatnam": VTZ-001 transfer month
+domestic_route_monthly:
+  "2026-08 ahmedabad visakhapatnam": VTZ-001 transfer month
+  "2026-08 bengaluru visakhapatnam": VTZ-001 transfer month
+  "2026-08 kolkata visakhapatnam": VTZ-001 transfer month
+  "2026-08 delhi visakhapatnam": VTZ-001 transfer month
+  "2026-08 hyderabad visakhapatnam": VTZ-001 transfer month
+  "2026-08 port-blair visakhapatnam": VTZ-001 transfer month
+  "2026-08 kurnool visakhapatnam": VTZ-001 transfer month
+  "2026-08 chennai visakhapatnam": VTZ-001 transfer month
+  "2026-08 navi-mumbai visakhapatnam": VTZ-001 transfer month
+  "2026-08 jeypore visakhapatnam": VTZ-001 transfer month
+  "2026-08 tirupati visakhapatnam": VTZ-001 transfer month
+  "2026-08 vijayawada visakhapatnam": VTZ-001 transfer month
+  "2026-08 varanasi visakhapatnam": VTZ-001 transfer month
+  "2026-08 visakhapatnam ahmedabad": VTZ-001 transfer month
+  "2026-08 visakhapatnam bengaluru": VTZ-001 transfer month
+  "2026-08 visakhapatnam kolkata": VTZ-001 transfer month
+  "2026-08 visakhapatnam delhi": VTZ-001 transfer month
+  "2026-08 visakhapatnam hyderabad": VTZ-001 transfer month
+  "2026-08 visakhapatnam port-blair": VTZ-001 transfer month
+  "2026-08 visakhapatnam kurnool": VTZ-001 transfer month
+  "2026-08 visakhapatnam chennai": VTZ-001 transfer month
+  "2026-08 visakhapatnam navi-mumbai": VTZ-001 transfer month
+  "2026-08 visakhapatnam jeypore": VTZ-001 transfer month
+  "2026-08 visakhapatnam tirupati": VTZ-001 transfer month
+  "2026-08 visakhapatnam vijayawada": VTZ-001 transfer month
+  "2026-08 visakhapatnam varanasi": VTZ-001 transfer month

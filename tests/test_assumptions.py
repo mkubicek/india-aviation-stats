@@ -8,13 +8,13 @@ import yaml
 import validate.assumptions as A
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW_DOMESTIC = ROOT / "data" / "raw" / "aviation" / "aggregated" / "domestic" / "city.csv"
+RAW_DOMESTIC = ROOT / "data" / "normalized" / "domestic" / "city.csv"
 MAPPINGS = yaml.safe_load((ROOT / "mappings.yaml").read_text())
 
-# The ledger is re-tested against raw DGCA data (gitignored; cache-restored in CI).
+# The ledger is re-tested against the normalized DGCA snapshot.
 requires_raw = pytest.mark.skipif(
     not RAW_DOMESTIC.exists(),
-    reason="raw DGCA data not present (gitignored; restored from cache in CI)",
+    reason="normalized DGCA snapshot missing",
 )
 
 

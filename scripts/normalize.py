@@ -2,13 +2,17 @@
 
 Downloads DGCA portal/S3 workbooks (domestic monthly + international quarterly
 traffic), with a temporary PDF fallback for inaccessible international Table 4
-Excel sources, and writes tidy aggregate CSVs under data/raw/aviation/aggregated/
+Excel sources, and writes tidy aggregate CSVs under data/normalized/
 for the clean stage.
 """
 
 from __future__ import annotations
+from functools import cache
 
 import argparse
+import hashlib
+from collections import defaultdict
+from openpyxl.utils import get_column_letter
 import html
 import json
 import os
@@ -30,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
 AVIATION_RAW_DIR = RAW_DIR / "aviation"
 DGCA_RAW_DIR = AVIATION_RAW_DIR / "dgca"
-AGGREGATED_DIR = AVIATION_RAW_DIR / "aggregated"
+AGGREGATED_DIR = ROOT / "data" / "normalized"
 _TIMED_OUT = False
 _TIMEOUT_STARTED_AT: float | None = None
 
@@ -350,7 +354,7 @@ def _airport_source_labels() -> list[str]:
             label = variant.get("label", "") if isinstance(variant, dict) else variant
             labels.add(_clean_key(label))
     labels.update(_clean_key(label) for label in (mappings.get("airport_aliases") or {}))
-    return sorted((label for label in labels if label), key=len, reverse=True)
+    return sorted((label for label in labels if label), key=lambda label: (-len(label), label))
 
 
 def _find_header_row(df: pd.DataFrame, required_terms: list[str]) -> int | None:
@@ -778,14 +782,116 @@ def _display_path(path: Path) -> Path:
         return path
 
 
-def parse_domestic_city_file(path: Path) -> pd.DataFrame:
+class SourceConflictError(ValueError):
+    """Two versions compete for a single reporting unit."""
+
+
+def source_key(path):
+    if "CITYPAIR" in path.name.upper():
+        period = _date_from_domestic_city_filename(path)
+        if not period:
+            raise ValueError(f"Unrecognized city-pair period in {path}")
+        return ("citypair", *period)
+    if meta := _international_meta(path):
+        return ("international", *meta)
+    return ("carrier", _normalize_airline(path.stem), _source_year_from_filename(path))
+
+
+def select_sources(paths):
+    """Deduplicate whole workbooks only, independently of discovery/cache order."""
+    grouped = defaultdict(list)
+    for path in sorted(paths):
+        grouped[source_key(path)].append(path)
+    selected, aliases, conflicts = [], [], []
+    for key, group in grouped.items():
+        if len(group) > 1:
+            hashes = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in group}
+            if len(set(hashes.values())) != 1:
+                conflicts.append(
+                    f"{key}: "
+                    + ", ".join(
+                        f"{p.name} ({p.stat().st_size} bytes, mtime {p.stat().st_mtime}, {digest})"
+                        for p, digest in hashes.items()
+                    )
+                )
+                continue
+            for alias in group[1:]:
+                aliases.append((group[0], alias))
+                print(f"Source alias: {group[0].name} == {alias.name} (sha256 {hashes[alias][:12]})")
+        selected.append(group[0])
+    if conflicts:
+        raise SourceConflictError("\n".join(conflicts))
+    return selected, aliases, conflicts
+
+
+def check_units(df, path, sheet=1):
+    for i, row in df.iterrows():
+        months = [j for j, cell in row.items() if _clean_key(cell) == "MONTH"]
+        if not months:
+            continue
+        for offset, sub in [(3, 1), (5, 0), (6, 0), (14, 1), (15, 0)]:
+            j = months[0] + offset
+            value = df.iloc[i + sub, j] if j < len(row) and i + sub < len(df) else None
+            if not re.search(r"\bTHOUSANDS?\b", _clean_key(value)):
+                cell = f"{get_column_letter(j + 1)}{i + sub + 1}"
+                raise ValueError(f"{path.name} sheet {sheet}!{cell}: expected thousands, got {value}")
+
+
+def scan_source_notes(df, path, sheet, period=None):
+    starred = set()
+    notes = []
+    for (i, j), value in df.stack().items():
+        text = _clean_text(value)
+        if "*" in text and (month := _month_number(text)):
+            starred.add(f"{_source_year_from_filename(path)}-{month}")
+        if re.search(r"not (?:been )?(?:submitted|furnished|received|reported|provided)", text, re.I):
+            notes.append((f"{get_column_letter(j + 1)}{i + 1}", text))
+    return [
+        dict(file=path.name, sheet=sheet, cell=cell, text=text, period=m)
+        for cell, text in notes
+        for m in ([period] if period else sorted(starred) or ["unknown"])
+    ]
+
+
+def capture_control(rows, path, df, dataset, period, columns):
+    if rows is None:
+        return
+    # Earlier domestic files have a two-direction TOTAL followed by a combined
+    # GRAND TOTAL. International tables also contain operator subtotals.
+    for i, row in df.iterrows():
+        label = _clean_key(row.iloc[0])
+        if not re.fullmatch(
+            r"(?:GRAND )?TOTALS?(?: DOMESTIC (?:AND )?FOREIGN (?:OPERATORS|CARRIERS))?", label
+        ):
+            continue
+        vals = [_to_number(row.iloc[c]) for c in columns]
+        if not any(x is not None for x in vals):
+            continue
+        if dataset == "city" and all(v is not None for v in vals):
+            measure = "direction_sum"
+        else:
+            measure = "passengers"
+        rows.append(
+            dict(
+                dataset=dataset,
+                period=period,
+                measure=measure,
+                value=sum(x or 0 for x in vals),
+                file=path.name,
+                row=i + 1,
+                sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+            )
+        )
+
+
+def parse_domestic_city_file(path: Path, notes=None, controls=None) -> pd.DataFrame:
     file_date = _date_from_domestic_city_filename(path)
     if not file_date:
         return pd.DataFrame()
     year, month = file_date
 
     records = []
-    for df in _read_excel_sheets(path):
+    for sheet, df in enumerate(_read_excel_sheets(path), 1):
         header_row = _find_header_row(df, ["TO CITY", "FROM CITY"])
         if header_row is None:
             continue
@@ -812,8 +918,12 @@ def parse_domestic_city_file(path: Path) -> pd.DataFrame:
                 continue
             pax_to = _to_number(row[pax_to_col])
             pax_from = _to_number(row[pax_from_col])
-            if pax_to is None or pax_from is None:
+            if pax_to is None and pax_from is None:
                 continue
+            for col, val in [(pax_to_col, pax_to), (pax_from_col, pax_from)]:
+                if val is None and _clean_text(row[col]):
+                    raise ValueError(f"{path.name} invalid passenger count at row {row.name + 1}")
+            pax_to, pax_from = pax_to or 0, pax_from or 0
             sheet_records.append(
                 {
                     "Year": year,
@@ -829,43 +939,17 @@ def parse_domestic_city_file(path: Path) -> pd.DataFrame:
                 }
             )
         if sheet_records:
+            period = f"{year}-{month}"
+            if notes is not None:
+                notes.extend(scan_source_notes(df, path, sheet, period))
+            capture_control(controls, path, df, "city", period, [pax_to_col, pax_from_col])
             records.extend(sheet_records)
             break
     return pd.DataFrame.from_records(records)
 
 
-def aggregate_domestic_city(source_dir: Path, output_dir: Path) -> pd.DataFrame:
-    frames = []
-    for path in _excel_files(source_dir):
-        if "CITYPAIR" not in path.name.upper():
-            continue
-        parsed = parse_domestic_city_file(path)
-        if not parsed.empty:
-            frames.append(parsed)
-    if frames:
-        combined = pd.concat(frames, ignore_index=True)
-        combined = combined.sort_values(["City1", "City2", "Year", "Month"])
-    else:
-        combined = pd.DataFrame(
-            columns=[
-                "Year",
-                "Month",
-                "City1",
-                "City2",
-                "PaxToCity2",
-                "PaxFromCity2",
-                "FreightToCity2",
-                "FreightFromCity2",
-                "MailToCity2",
-                "MailFromCity2",
-            ]
-        )
-
-    output = output_dir / "domestic" / "city.csv"
-    output.parent.mkdir(parents=True, exist_ok=True)
-    combined.to_csv(output, index=False, float_format="%.2f")
-    print(f"  Saved: {_display_path(output)} ({len(combined):,} rows)", flush=True)
-    return combined
+def aggregate_domestic_city(source_dir, output_dir):
+    return aggregate_family(source_dir, output_dir, "domestic/city")
 
 
 def _service_type_from_row(row: pd.Series) -> str | None:
@@ -880,12 +964,21 @@ def _service_type_from_row(row: pd.Series) -> str | None:
     return None
 
 
-def parse_domestic_carrier_file(path: Path) -> pd.DataFrame:
+@cache
+def cargo_only():
+    carriers = yaml.safe_load((ROOT / "mappings.yaml").read_text())["airlines"]
+    return {name for name, info in carriers.items() if info.get("cargo_only")}
+
+
+def parse_domestic_carrier_file(path: Path, notes=None) -> pd.DataFrame:
     year = _source_year_from_filename(path)
     if year is None:
         return pd.DataFrame()
     airline = _normalize_airline(path.stem)
     df = _read_excel(path)
+    check_units(df, path)
+    if notes is not None:
+        notes.extend(scan_source_notes(df, path, 1))
 
     records = []
     current_type: str | None = None
@@ -908,7 +1001,12 @@ def parse_domestic_carrier_file(path: Path) -> pd.DataFrame:
         values = []
         for col in range(month_col + 1, month_col + 17):
             values.append(_to_number(row[col]) if col in row.index else None)
-        if len(values) != 16 or values[3] is None:
+        # A populated freighter filing can leave the passenger block blank.
+        if values[3] is None and airline in cargo_only() and (values[7] or 0) > 0:
+            if any(values[4:6]):
+                raise ValueError(f"{path.name}: passenger activity on cargo-only row")
+            values[3] = 0
+        if values[3] is None:
             continue
 
         records.append(
@@ -938,27 +1036,8 @@ def parse_domestic_carrier_file(path: Path) -> pd.DataFrame:
     return pd.DataFrame.from_records(records)
 
 
-def aggregate_domestic_carrier(source_dir: Path, output_dir: Path) -> pd.DataFrame:
-    frames = []
-    for path in _excel_files(source_dir):
-        if "CITYPAIR" in path.name.upper():
-            continue
-        parsed = parse_domestic_carrier_file(path)
-        if not parsed.empty:
-            frames.append(parsed)
-
-    if frames:
-        combined = pd.concat(frames, ignore_index=True)
-        combined = combined[DOMESTIC_CARRIER_COLUMNS]
-        combined = combined.sort_values(["Type", "Airline", "Year", "Month"])
-    else:
-        combined = pd.DataFrame(columns=DOMESTIC_CARRIER_COLUMNS)
-
-    output = output_dir / "domestic" / "carrier.csv"
-    output.parent.mkdir(parents=True, exist_ok=True)
-    combined.to_csv(output, index=False, float_format="%.3f")
-    print(f"  Saved: {_display_path(output)} ({len(combined):,} rows)", flush=True)
-    return combined
+def aggregate_domestic_carrier(source_dir, output_dir):
+    return aggregate_family(source_dir, output_dir, "domestic/carrier")
 
 
 def _international_meta(path: Path) -> tuple[int, int, str] | None:
@@ -1094,17 +1173,20 @@ def _parse_international_table4_pdf(path: Path) -> pd.DataFrame:
     return pd.DataFrame.from_records(records, columns=INTERNATIONAL_COLUMNS["4"])
 
 
-def _parse_international_table(path: Path, table: str) -> pd.DataFrame:
+def _parse_international_table(path: Path, table: str, controls=None) -> pd.DataFrame:
     meta = _international_meta(path)
     if not meta:
         return pd.DataFrame(columns=INTERNATIONAL_COLUMNS[table])
     year, quarter, _ = meta
     df = _read_excel(path)
 
+    columns = {"1": [2, 3], "2": [2, 3, 6, 7, 10, 11], "3": [2, 3], "4": [3, 4]}[table]
+    capture_control(controls, path, df, "intl" + table, f"20{year:02}Q{quarter}", columns)
     records = []
     for _, row in df.iterrows():
-        first = _to_number(row.iloc[0] if len(row) else None)
-        if first is None:
+        if len(row) <= max(columns) or "TOTAL" in _clean_key(row.iloc[0]):
+            continue
+        if all(_to_number(row.iloc[c]) is None for c in columns):
             continue
 
         if table == "1" and len(row) >= 6:
@@ -1180,57 +1262,147 @@ def _parse_international_table(path: Path, table: str) -> pd.DataFrame:
     return pd.DataFrame.from_records(records, columns=INTERNATIONAL_COLUMNS[table])
 
 
-def aggregate_international(source_dir: Path, output_dir: Path) -> dict[str, pd.DataFrame]:
-    outputs = {
-        "1": ("carrier_quarterly", ["Airline", "Year", "Quarter"]),
-        "2": ("carrier", ["Airline", "Year", "Quarter"]),
-        "3": ("country", ["Country", "Year", "Quarter"]),
-        "4": ("city", ["City1", "City2", "Year", "Quarter"]),
-    }
-    result: dict[str, pd.DataFrame] = {}
-    excel_table4_periods = {
-        parsed[0]
-        for path in _excel_files(source_dir)
-        if (parsed := _international_table_stem(path)) and parsed[1] == "4"
-    }
-    for table, (filename, sort_cols) in outputs.items():
-        frames = [
-            _parse_international_table(path, table)
-            for path in _excel_files(source_dir)
-            if path.stem.upper().endswith(f"_{table}")
-        ]
-        if table == "4":
-            frames.extend(
-                _parse_international_table4_pdf(path)
-                for path in _pdf_files(source_dir)
-                if (
-                    (parsed := _international_table_stem(path))
-                    and parsed[1] == "4"
-                    and parsed[0] not in excel_table4_periods
-                )
+DOMESTIC_CITY_COLUMNS = [
+    "Year",
+    "Month",
+    "City1",
+    "City2",
+    "PaxToCity2",
+    "PaxFromCity2",
+    "FreightToCity2",
+    "FreightFromCity2",
+    "MailToCity2",
+    "MailFromCity2",
+]
+INTERNATIONAL_FILES = {"1": "carrier_quarterly", "2": "carrier", "3": "country", "4": "city"}
+
+
+def aggregate_family(source_dir, output_dir, family, audit=None):
+    """Replace whole sources. Reuse a snapshot only when its reporting unit is absent."""
+    output = output_dir / (family + ".csv")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    domestic = family.startswith("domestic/")
+    city = family.endswith("/city")
+    paths = _excel_files(source_dir)
+    if domestic:
+        paths = [p for p in paths if ("CITYPAIR" in p.name.upper()) == city]
+        columns = DOMESTIC_CITY_COLUMNS if city else DOMESTIC_CARRIER_COLUMNS
+    else:
+        table = next(k for k, v in INTERNATIONAL_FILES.items() if family == "international/" + v)
+        columns = INTERNATIONAL_COLUMNS[table]
+        paths = [p for p in paths if p.stem.upper().endswith("_" + table)]
+        if city:
+            present = {source_key(p) for p in paths}
+            paths += [
+                p
+                for p in _pdf_files(source_dir)
+                if p.stem.upper().endswith("_4") and source_key(p) not in present
+            ]
+    selected, _, _ = select_sources(paths)
+    frames = []
+    empty_keys = set()
+    notes, controls = (audit["notes"], audit["controls"]) if audit else (None, None)
+    for path in selected:
+        if domestic:
+            frame = (
+                parse_domestic_city_file(path, notes, controls)
+                if city
+                else parse_domestic_carrier_file(path, notes)
             )
-        frames = [frame for frame in frames if not frame.empty]
-        combined = (
-            pd.concat(frames, ignore_index=True)
-            if frames
-            else pd.DataFrame(columns=INTERNATIONAL_COLUMNS[table])
+        elif path.suffix.lower() == ".pdf":
+            frame = _parse_international_table4_pdf(path)
+        else:
+            frame = _parse_international_table(path, table, controls)
+        if audit:
+            audit["hashes"][path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        if not frame.empty:
+            frames.append(frame.assign(Source=path.name))
+        else:
+            empty_keys.add(source_key(path))
+    if audit and output.exists():
+        old = pd.read_csv(
+            output,
+            dtype={"Month": str},
+            keep_default_na=False,
+            low_memory=False,
+            float_precision="round_trip",
         )
-        if not combined.empty:
-            combined = combined.sort_values(sort_cols)
+        keys = {source_key(p) for p in selected}
+        for name, data in old.groupby("Source"):
+            if source_key(Path(name)) in empty_keys:
+                raise ValueError(f"Previously populated source now parses empty: {name}")
+            if source_key(Path(name)) not in keys:
+                digest = audit["old_hashes"][name]
+                audit["stale"][name] = audit["hashes"][name] = digest
+                frames.append(data)
+    combined = (
+        pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=[*columns, "Source"])
+    )
+    for column in columns:
+        if column not in {"City1", "City2", "Airline", "Type", "Country", "Month", "Year", "Quarter"}:
+            combined[column] = combined[column].replace("", None).astype(float)
+    combined = combined[[*columns, "Source"]].sort_values(
+        [
+            c
+            for c in [
+                "Type",
+                "Airline",
+                "Country",
+                "City1",
+                "City2",
+                "Year",
+                "Month",
+                "Quarter",
+                "Source",
+            ]
+            if c in combined
+        ],
+        kind="stable",
+    )
+    combined.to_csv(
+        output, index=False, float_format=lambda x: str(int(x)) if x.is_integer() else repr(float(x))
+    )
+    print(f"  Saved: {_display_path(output)} ({len(combined):,} rows)", flush=True)
+    return combined
 
-        output = output_dir / "international" / f"{filename}.csv"
-        output.parent.mkdir(parents=True, exist_ok=True)
-        combined.to_csv(output, index=False, float_format="%.2f")
-        print(f"  Saved: {_display_path(output)} ({len(combined):,} rows)", flush=True)
-        result[filename] = combined
-    return result
+
+def aggregate_international(source_dir, output_dir, audit=None):
+    return {
+        name: aggregate_family(source_dir, output_dir, "international/" + name, audit)
+        for name in INTERNATIONAL_FILES.values()
+    }
 
 
-def aggregate_all() -> None:
-    print("\n── Aggregating official source files ──", flush=True)
-    aggregate_domestic_city(DGCA_RAW_DIR / "xlsx" / "domestic", AGGREGATED_DIR)
-    aggregate_domestic_carrier(DGCA_RAW_DIR / "xlsx" / "domestic", AGGREGATED_DIR)
-    aggregate_international(DGCA_RAW_DIR / "xlsx" / "international", AGGREGATED_DIR)
+def aggregate_all():
+    out = AGGREGATED_DIR
+    register = out / "sources.json"
+    audit = dict(
+        notes=[],
+        controls=[],
+        hashes={},
+        stale={},
+        old_hashes=json.loads(register.read_text())["hashes"] if register.exists() else {},
+    )
+    for name in ("city", "carrier"):
+        aggregate_family(DGCA_RAW_DIR / "xlsx/domestic", out, "domestic/" + name, audit)
+    aggregate_international(DGCA_RAW_DIR / "xlsx/international", out, audit)
+    for key, name, columns in [
+        ("notes", "domestic/source_notes.csv", ["file", "sheet", "cell", "text", "period"]),
+        (
+            "controls",
+            "control_totals.csv",
+            ["dataset", "period", "measure", "value", "file", "row", "sha256"],
+        ),
+    ]:
+        path = out / name
+        fresh = pd.DataFrame(audit[key], columns=columns)
+        if path.exists() and audit["stale"]:
+            old = pd.read_csv(path)
+            fresh = pd.concat([fresh, old[old.file.isin(audit["stale"])]])
+        fresh.sort_values(["file", "period"]).to_csv(path, index=False)
+    register.write_text(
+        json.dumps({k: audit[k] for k in ("hashes", "stale")}, sort_keys=True, indent=2) + "\n"
+    )
 
 
 def ingest_aviation_sources(

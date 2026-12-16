@@ -1,7 +1,7 @@
 """Download DGCA source files and refresh the source fingerprint manifest.
 
 Fetches DGCA public Excel workbooks plus documented PDF fallbacks, normalizes
-them into aggregate CSVs under data/raw/aviation/aggregated/ for clean.py, and
+them into aggregate CSVs under data/normalized/ for clean.py, and
 updates sources_manifest.csv.
 """
 
